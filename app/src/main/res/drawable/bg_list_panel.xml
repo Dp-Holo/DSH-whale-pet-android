@@ -2,6 +2,6 @@
 <!-- 台词列表面板：圆角 + 由 elevation 投出阴影（与页面同色，只显阴影轮廓） -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/menu_bg" />
+    <solid android:color="@color/surface_card" />
     <corners android:radius="16dp" />
 </shape>
