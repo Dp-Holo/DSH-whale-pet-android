@@ -97,6 +97,8 @@
         android:layout_height="wrap_content"
         android:layout_gravity="end|top"
         android:layout_marginTop="140dp"
+        android:elevation="12dp"
+        android:outlineProvider="none"
         android:orientation="vertical">
 
         <Button
