@@ -35,7 +35,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="@color/surface_card"
+        android:background="@color/menu_bg"
         android:elevation="8dp"
         android:orientation="vertical"
         android:paddingStart="16dp"

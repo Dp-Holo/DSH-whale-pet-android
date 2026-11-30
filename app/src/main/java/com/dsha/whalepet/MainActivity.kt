@@ -350,14 +350,35 @@ class MainActivity : AppCompatActivity() {
         renderLines()
     }
 
+    /**
+     * 台词分类的选中态。
+     *
+     * 未选中：蓝底白字；选中：白底蓝字 + 轻微上浮（4dp，120ms 过渡）。
+     * 白色与台词卡片一致（@color/surface_card），配合操作区使用页面底色，
+     * 视觉上像"卡片列表延续下来的一张"，与列表连成一体。
+     *
+     * 不用 selector 的原因：选中项需要位移与描边，backgroundTint 无法表达；
+     * 统一在这里用代码切换，保证三个按钮状态一致。
+     */
     private fun styleLineTab(btn: Button, active: Boolean) {
-        val attr = if (active) {
-            com.google.android.material.R.attr.colorPrimary
-        } else {
-            com.google.android.material.R.attr.colorOnSurfaceVariant
+        val density = resources.displayMetrics.density
+        val blue = androidx.core.content.ContextCompat.getColor(this, R.color.brand_primary)
+        val white = androidx.core.content.ContextCompat.getColor(this, R.color.f2f4f5)
+        val card = androidx.core.content.ContextCompat.getColor(this, R.color.surface_card)
+        val outline = androidx.core.content.ContextCompat.getColor(this, R.color.outline_soft)
+
+        btn.backgroundTintList = android.content.res.ColorStateList.valueOf(if (active) card else blue)
+        btn.setTextColor(if (active) blue else white)
+        (btn as? com.google.android.material.button.MaterialButton)?.let { mb ->
+            // 选中时加一圈极淡描边：白底压在页面色上时仍有边界
+            mb.strokeWidth = if (active) (1 * density).toInt() else 0
+            mb.strokeColor = android.content.res.ColorStateList.valueOf(outline)
         }
-        btn.setTextColor(MaterialColors.getColor(btn, attr))
-        btn.alpha = if (active) 1f else 0.7f
+        btn.elevation = if (active) 4 * density else 0f
+        btn.animate()
+            .translationY(if (active) -4 * density else 0f)
+            .setDuration(120)
+            .start()
     }
 
     /** 以条目形式渲染台词列表（每项右下角：🖊 编辑 / ❌ 删除）。 */
