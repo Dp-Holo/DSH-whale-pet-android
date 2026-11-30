@@ -353,7 +353,8 @@ class MainActivity : AppCompatActivity() {
     /**
      * 台词分类的选中态。
      *
-     * 未选中：蓝底白字；选中：白底蓝字 + 轻微上浮（4dp，120ms 过渡）。
+     * 未选中：蓝底白字、带阴影（浮起的标签）；选中：白底蓝字、
+     * 无阴影并向左浮出 4dp（120ms 过渡），贴向列表一侧。
      * 白色与台词卡片一致（@color/surface_card），配合操作区使用页面底色，
      * 视觉上像"卡片列表延续下来的一张"，与列表连成一体。
      *
@@ -374,9 +375,10 @@ class MainActivity : AppCompatActivity() {
             mb.strokeWidth = if (active) (1 * density).toInt() else 0
             mb.strokeColor = android.content.res.ColorStateList.valueOf(outline)
         }
-        btn.elevation = if (active) 4 * density else 0f
+        // 未选中：有阴影（像一枚浮起的标签）；选中：无阴影并向左浮出，贴向列表一侧
+        btn.elevation = if (active) 0f else 3 * density
         btn.animate()
-            .translationY(if (active) -4 * density else 0f)
+            .translationX(if (active) -4 * density else 0f)
             .setDuration(120)
             .start()
     }

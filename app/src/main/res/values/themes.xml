@@ -49,6 +49,9 @@
         <item name="backgroundTint">@color/brand_primary</item>
         <item name="android:textColor">@color/f2f4f5</item>
         <item name="cornerRadius">8dp</item>
+        <!-- 取消点击时的圆形扩散反馈与按压抬升 -->
+        <item name="rippleColor">@android:color/transparent</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
 
     <style name="Widget.WhalePet.Button.Primary" parent="Widget.Material3.Button.TonalButton">
@@ -64,6 +67,8 @@
         <item name="android:textColor">@color/f2f4f5</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">bold</item>
+        <item name="rippleColor">@android:color/transparent</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
 
 </resources>
