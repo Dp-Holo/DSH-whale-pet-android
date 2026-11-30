@@ -39,6 +39,10 @@
     <string name="line_type_normal">普通</string>
     <string name="line_type_gain">充值</string>
     <string name="line_type_loss">消费</string>
+    <!-- 右侧竖排分类标签（每字一行） -->
+    <string name="line_type_normal_v">普\n通</string>
+    <string name="line_type_gain_v">充\n值</string>
+    <string name="line_type_loss_v">消\n费</string>
     <string name="add_line_hint">添加台词</string>
     <string name="edit_line_hint">编辑台词</string>
     <string name="delete_line_title">删除台词</string>

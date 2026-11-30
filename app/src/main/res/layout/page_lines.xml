@@ -16,8 +16,8 @@
             android:orientation="vertical"
             android:paddingStart="24dp"
             android:paddingTop="24dp"
-            android:paddingEnd="24dp"
-            android:paddingBottom="160dp">
+            android:paddingEnd="76dp"
+            android:paddingBottom="120dp">
 
             <TextView
                 android:layout_width="match_parent"
@@ -76,36 +76,44 @@
                 android:src="@drawable/ic_add_line" />
         </LinearLayout>
 
-        <!-- 台词分类：右对齐紧凑排布，离右手拇指更近 -->
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
+    </LinearLayout>
+
+    <!-- 右侧贴边竖排分类：固定不随列表滚动，右手拇指可及 -->
+    <LinearLayout
+        android:id="@+id/lines_tab_rail"
+        android:layout_width="44dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|top"
+        android:layout_marginTop="140dp"
+        android:orientation="vertical">
+
+        <Button
+            style="@style/Widget.WhalePet.Button"
+            android:id="@+id/tab_line_normal"
+            android:layout_width="44dp"
+            android:layout_height="64dp"
+            android:gravity="center"
+            android:text="@string/line_type_normal_v"
+            android:textSize="15sp" />
+
+        <Button
+            style="@style/Widget.WhalePet.Button"
+            android:id="@+id/tab_line_gain"
+            android:layout_width="44dp"
+            android:layout_height="64dp"
             android:layout_marginTop="8dp"
-            android:orientation="horizontal">
+            android:gravity="center"
+            android:text="@string/line_type_gain_v"
+            android:textSize="15sp" />
 
-            <Button
-                style="@style/Widget.WhalePet.Button"
-                android:id="@+id/tab_line_normal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/line_type_normal" />
-
-            <Button
-                style="@style/Widget.WhalePet.Button"
-                android:id="@+id/tab_line_gain"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/line_type_gain" />
-
-            <Button
-                style="@style/Widget.WhalePet.Button"
-                android:id="@+id/tab_line_loss"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/line_type_loss" />
-        </LinearLayout>
+        <Button
+            style="@style/Widget.WhalePet.Button"
+            android:id="@+id/tab_line_loss"
+            android:layout_width="44dp"
+            android:layout_height="64dp"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="@string/line_type_loss_v"
+            android:textSize="15sp" />
     </LinearLayout>
 </FrameLayout>
