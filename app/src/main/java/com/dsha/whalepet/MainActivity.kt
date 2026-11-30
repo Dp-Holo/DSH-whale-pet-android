@@ -366,19 +366,25 @@ class MainActivity : AppCompatActivity() {
         val blue = androidx.core.content.ContextCompat.getColor(this, R.color.brand_primary)
         val white = androidx.core.content.ContextCompat.getColor(this, R.color.f2f4f5)
         val card = androidx.core.content.ContextCompat.getColor(this, R.color.surface_card)
-        val outline = androidx.core.content.ContextCompat.getColor(this, R.color.outline_soft)
 
         btn.backgroundTintList = android.content.res.ColorStateList.valueOf(if (active) card else blue)
         btn.setTextColor(if (active) blue else white)
         (btn as? com.google.android.material.button.MaterialButton)?.let { mb ->
-            // 选中时加一圈极淡描边：白底压在页面色上时仍有边界
-            mb.strokeWidth = if (active) (1 * density).toInt() else 0
-            mb.strokeColor = android.content.res.ColorStateList.valueOf(outline)
+            // 未选中：四角全方（贴边标签）；选中：只圆右侧（左侧与列表连通）
+            val right = if (active) 12 * density else 0f
+            mb.shapeAppearanceModel = mb.shapeAppearanceModel.toBuilder()
+                .setTopLeftCornerSize(0f)
+                .setBottomLeftCornerSize(0f)
+                .setTopRightCornerSize(right)
+                .setBottomRightCornerSize(right)
+                .build()
+            // 选中不描边，避免在标签与列表之间出现一条"缝"
+            mb.strokeWidth = 0
         }
-        // 未选中：有阴影（像一枚浮起的标签）；选中：无阴影并向左浮出，贴向列表一侧
+        // 未选中：有阴影（浮起的标签）；选中：无阴影，并向左浮出与列表面板重叠
         btn.elevation = if (active) 0f else 3 * density
         btn.animate()
-            .translationX(if (active) -4 * density else 0f)
+            .translationX(if (active) -8 * density else 0f)
             .setDuration(120)
             .start()
     }
