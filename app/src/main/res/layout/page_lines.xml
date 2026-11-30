@@ -15,7 +15,7 @@
         android:layout_marginEnd="44dp"
         android:layout_marginBottom="96dp"
         android:background="@drawable/bg_list_panel"
-        android:elevation="8dp">
+        android:elevation="0dp">
 
         <ScrollView
             android:layout_width="match_parent"
@@ -90,22 +90,20 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- 右侧贴边竖排分类：未选中四角全方；选中只圆右侧，并向左浮出与面板重叠 -->
-    <LinearLayout
+    <!-- 右侧贴边竖排分类：FrameLayout 固定槽位，便于用 z 序控制阴影压在谁身上 -->
+    <FrameLayout
         android:id="@+id/lines_tab_rail"
         android:layout_width="44dp"
-        android:layout_height="wrap_content"
+        android:layout_height="208dp"
         android:layout_gravity="end|top"
-        android:layout_marginTop="140dp"
-        android:elevation="12dp"
-        android:outlineProvider="none"
-        android:orientation="vertical">
+        android:layout_marginTop="140dp">
 
         <Button
             style="@style/Widget.WhalePet.Button"
             android:id="@+id/tab_line_normal"
             android:layout_width="44dp"
             android:layout_height="64dp"
+            android:layout_gravity="top|start"
             android:gravity="center"
             android:text="@string/line_type_normal_v"
             android:textSize="15sp" />
@@ -115,7 +113,8 @@
             android:id="@+id/tab_line_gain"
             android:layout_width="44dp"
             android:layout_height="64dp"
-            android:layout_marginTop="8dp"
+            android:layout_gravity="top|start"
+            android:layout_marginTop="72dp"
             android:gravity="center"
             android:text="@string/line_type_gain_v"
             android:textSize="15sp" />
@@ -125,9 +124,20 @@
             android:id="@+id/tab_line_loss"
             android:layout_width="44dp"
             android:layout_height="64dp"
-            android:layout_marginTop="8dp"
+            android:layout_gravity="top|start"
+            android:layout_marginTop="144dp"
             android:gravity="center"
             android:text="@string/line_type_loss_v"
             android:textSize="15sp" />
-    </LinearLayout>
+
+        <!-- 单侧阴影：盖住未选中标签的左缘；选中标签层级更高，会盖住它 -->
+        <View
+            android:id="@+id/rail_shadow"
+            android:layout_width="12dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="start"
+            android:background="@drawable/bg_rail_shadow"
+            android:elevation="1dp"
+            android:outlineProvider="none" />
+    </FrameLayout>
 </FrameLayout>

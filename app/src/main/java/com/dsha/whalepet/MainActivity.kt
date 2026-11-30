@@ -381,8 +381,8 @@ class MainActivity : AppCompatActivity() {
             // 选中不描边，避免在标签与列表之间出现一条"缝"
             mb.strokeWidth = 0
         }
-        // 未选中：有阴影（浮起的标签）；选中：无阴影，并向左浮出与列表面板重叠
-        btn.elevation = if (active) 0f else 3 * density
+        // z 序：未选中 0（被单侧阴影压住）< 阴影层 1dp < 选中 2dp（盖住阴影）
+        btn.elevation = if (active) 2 * density else 0f
         btn.animate()
             .translationX(if (active) -8 * density else 0f)
             .setDuration(120)

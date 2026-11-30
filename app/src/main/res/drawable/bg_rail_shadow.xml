@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 单侧阴影：贴在标签栏左缘，向右渐隐，模拟面板右缘投在未选中标签上的阴影 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:endColor="#00000000"
+        android:startColor="#33000000" />
+</shape>
