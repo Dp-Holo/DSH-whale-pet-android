@@ -24,7 +24,7 @@
     <color name="surface_chip">#E8E8E8</color>
     <color name="outline_soft">#DEDEDE</color>
     <!-- 书页边线（扁平化：用线代替阴影） -->
-    <color name="page_edge">#E3E8F4</color>
+    <color name="page_edge">#D5DEF0</color>
 
     <!-- 菜单（抽屉）：背景浅灰、选中项背景浅蓝（按用户提供图片取色 #EFF3FF） -->
     <color name="menu_bg">#F9FAFF</color>

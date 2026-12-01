@@ -52,7 +52,7 @@
     <!-- 书页边线：代替阴影，表示"一叠纸"的侧边 -->
     <View
         android:id="@+id/page_edge_line"
-        android:layout_width="1dp"
+        android:layout_width="2dp"
         android:layout_height="match_parent"
         android:layout_gravity="end|top"
         android:layout_marginEnd="44dp"

@@ -378,13 +378,18 @@ class MainActivity : AppCompatActivity() {
                 .setTopRightCornerSize(right)
                 .setBottomRightCornerSize(right)
                 .build()
-            // 选中不描边，避免在标签与列表之间出现一条"缝"
-            mb.strokeWidth = 0
+            // 选中：加一圈描边 + 轻微缩小，像被"抽出来"的贴纸
+            mb.strokeWidth = if (active) (1.5f * density).toInt() else 0
+            mb.strokeColor = android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(this, R.color.brand_primary)
+            )
         }
         // 扁平化：所有标签都不投影；选中标签向左"抽出"6dp，压住页边线
         btn.elevation = 0f
         btn.animate()
             .translationX(if (active) -6 * density else 0f)
+            .scaleX(if (active) 0.95f else 1f)
+            .scaleY(if (active) 0.95f else 1f)
             .setDuration(120)
             .start()
     }
