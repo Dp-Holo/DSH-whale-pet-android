@@ -49,6 +49,15 @@
         </ScrollView>
     </FrameLayout>
 
+    <!-- 书页边线：代替阴影，表示"一叠纸"的侧边 -->
+    <View
+        android:id="@+id/page_edge_line"
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end|top"
+        android:layout_marginEnd="44dp"
+        android:background="@color/page_edge" />
+
     <!-- 底部操作区：只保留标题与添加 -->
     <LinearLayout
         android:id="@+id/lines_action_bar"
@@ -131,14 +140,5 @@
             android:text="@string/line_type_loss_v"
             android:textSize="15sp" />
 
-        <!-- 单侧阴影：盖住未选中标签的左缘；选中标签层级更高，会盖住它 -->
-        <View
-            android:id="@+id/rail_shadow"
-            android:layout_width="12dp"
-            android:layout_height="match_parent"
-            android:layout_gravity="start"
-            android:background="@drawable/bg_rail_shadow"
-            android:elevation="1dp"
-            android:outlineProvider="none" />
-    </FrameLayout>
+</FrameLayout>
 </FrameLayout>

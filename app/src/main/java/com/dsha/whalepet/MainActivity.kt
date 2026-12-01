@@ -370,8 +370,8 @@ class MainActivity : AppCompatActivity() {
         btn.backgroundTintList = android.content.res.ColorStateList.valueOf(if (active) card else blue)
         btn.setTextColor(if (active) blue else white)
         (btn as? com.google.android.material.button.MaterialButton)?.let { mb ->
-            // 未选中：四角全方（贴边标签）；选中：只圆右侧（左侧与列表连通）
-            val right = if (active) 12 * density else 0f
+            // 扁平化"索引贴"：外侧（右）圆角、内侧（左）直角，所有标签一致
+            val right = 10 * density
             mb.shapeAppearanceModel = mb.shapeAppearanceModel.toBuilder()
                 .setTopLeftCornerSize(0f)
                 .setBottomLeftCornerSize(0f)
@@ -381,10 +381,10 @@ class MainActivity : AppCompatActivity() {
             // 选中不描边，避免在标签与列表之间出现一条"缝"
             mb.strokeWidth = 0
         }
-        // z 序：未选中 0（被单侧阴影压住）< 阴影层 1dp < 选中 2dp（盖住阴影）
-        btn.elevation = if (active) 2 * density else 0f
+        // 扁平化：所有标签都不投影；选中标签向左"抽出"6dp，压住页边线
+        btn.elevation = 0f
         btn.animate()
-            .translationX(if (active) -8 * density else 0f)
+            .translationX(if (active) -6 * density else 0f)
             .setDuration(120)
             .start()
     }
