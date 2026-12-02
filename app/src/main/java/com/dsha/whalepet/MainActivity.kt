@@ -381,8 +381,9 @@ class MainActivity : AppCompatActivity() {
             // 取消描边：描边会在贴纸左侧形成"隔断线"，与页边线重复
             mb.strokeWidth = 0
         }
-        // 选中：不缩小（缩小像按下），改为抬高阴影 + 左移盖住页边线 → 浮起
-        btn.elevation = if (active) 6 * density else 0f
+        // elevation 阴影四周均匀，无法只删左侧；按要求取消整体阴影，
+        // "浮起"改由左移抽出 + 压住页边线表达（纯扁平）。
+        btn.elevation = 0f
         btn.animate()
             .translationX(if (active) -8 * density else 0f)
             .scaleX(1f)
