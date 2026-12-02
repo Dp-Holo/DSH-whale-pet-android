@@ -378,11 +378,8 @@ class MainActivity : AppCompatActivity() {
                 .setTopRightCornerSize(right)
                 .setBottomRightCornerSize(right)
                 .build()
-            // 选中：描边颜色=页边线颜色，像页边线"绕"到贴纸上；未选中不描边
-            mb.strokeWidth = if (active) (2 * density).toInt() else 0
-            mb.strokeColor = android.content.res.ColorStateList.valueOf(
-                androidx.core.content.ContextCompat.getColor(this, R.color.page_edge)
-            )
+            // 取消描边：描边会在贴纸左侧形成"隔断线"，与页边线重复
+            mb.strokeWidth = 0
         }
         // 选中：不缩小（缩小像按下），改为抬高阴影 + 左移盖住页边线 → 浮起
         btn.elevation = if (active) 6 * density else 0f
