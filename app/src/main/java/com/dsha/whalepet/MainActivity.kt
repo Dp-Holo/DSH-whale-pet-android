@@ -2,6 +2,7 @@ package com.dsha.whalepet
 
 import android.Manifest
 import android.content.Context
+import android.app.ActivityManager
 import android.app.WallpaperManager
 import android.os.SystemClock
 import android.content.ComponentName
@@ -21,6 +22,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.materialswitch.MaterialSwitch
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.view.ViewCompat
@@ -59,6 +61,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var etApiKey: EditText
     private lateinit var tvBalance: TextView
     private lateinit var ivWhale: ImageView
+    private lateinit var switchRecents: MaterialSwitch
 
     /** 底栏分页 */
     private lateinit var drawerLayout: androidx.drawerlayout.widget.DrawerLayout
@@ -102,6 +105,17 @@ class MainActivity : AppCompatActivity() {
 
         // 回填已保存的 key
         etApiKey.setText(Prefs.getApiKey(this))
+
+        // 是否在最近任务中隐藏（默认隐藏，保持原有行为）
+        switchRecents = findViewById(R.id.switch_recents)
+        switchRecents.isChecked = Prefs.getHideFromRecents(this)
+        switchRecents.setOnCheckedChangeListener { _, checked ->
+            Prefs.setHideFromRecents(this, checked)
+            applyRecentsVisibility(checked)
+            toast(if (checked) R.string.recents_hidden_toast else R.string.recents_shown_toast)
+        }
+        // 启动时同步一次任务状态
+        applyRecentsVisibility(Prefs.getHideFromRecents(this))
 
         btnOverlay.setOnClickListener {
             if (Settings.canDrawOverlays(this)) {
@@ -509,6 +523,23 @@ class MainActivity : AppCompatActivity() {
         refreshOverlayState()
         refreshBatteryState()
         refreshToggleState()
+        applyRecentsVisibility(Prefs.getHideFromRecents(this))
+    }
+
+    /**
+     * 设置当前任务是否出现在最近任务列表。
+     *
+     * 为什么用 AppTask 而不是清单的 excludeFromRecents：清单是静态的，
+     * 用户需要在设置页随时切换；ActivityManager.AppTask.setExcludeFromRecents
+     * 可以在运行时改当前任务（minSdk 26，API 21+ 可用）。
+     */
+    private fun applyRecentsVisibility(hide: Boolean) {
+        try {
+            val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+            am.appTasks.forEach { it.setExcludeFromRecents(hide) }
+        } catch (t: Throwable) {
+            // 个别 ROM 可能不支持，忽略即可，不影响其它功能
+        }
     }
 
     override fun onDestroy() {
@@ -840,6 +871,18 @@ class MainActivity : AppCompatActivity() {
         fun saveApiKey(ctx: Context, key: String) {
             ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE)
                 .edit().putString(KEY_API, key).apply()
+        }
+
+        private const val KEY_HIDE_RECENTS = "hide_from_recents"
+
+        /** 是否在最近任务中隐藏：默认 true（与旧版 manifest 行为一致）。 */
+        fun getHideFromRecents(ctx: Context): Boolean =
+            ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+                .getBoolean(KEY_HIDE_RECENTS, true)
+
+        fun setHideFromRecents(ctx: Context, hide: Boolean) {
+            ctx.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_HIDE_RECENTS, hide).apply()
         }
     }
 }

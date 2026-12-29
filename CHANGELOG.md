@@ -14,6 +14,14 @@
 避免特殊预览包污染正常的 1.1.x 序列。
 
 
+## 1.1.120
+
+设置页新增「在最近任务中隐藏」开关（默认开启，保持原有行为）：
+- 勾选：应用不出现在最近任务列表（通过 `ActivityManager.AppTask.setExcludeFromRecents(true)` 动态设置）；
+- 取消：应用显示在最近任务列表；
+- 状态保存在 SharedPreferences，启动和回到界面时都会同步到当前任务；
+- 清单里的 `excludeFromRecents` 改为静态 false，由代码动态控制（否则无法运行时切换）。
+
 ## 1.1.119
 
 取消选中贴纸的 elevation 阴影：Android 的 elevation 阴影四周均匀，无法只删左侧；按要求整体去掉，"浮起"改由左移抽出 + 压住页边线表达（纯扁平）。

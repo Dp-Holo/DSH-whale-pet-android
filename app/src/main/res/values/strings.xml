@@ -71,6 +71,9 @@
     <string name="settings_title">设置</string>
     <string name="settings_perm_hint">点下面按钮前往系统设置完成授权</string>
     <string name="about_entry">关于鲸鱼娘桌宠</string>
+    <string name="recents_hide_title">在最近任务中隐藏</string>
+    <string name="recents_hidden_toast">已从最近任务中隐藏</string>
+    <string name="recents_shown_toast">将显示在最近任务中</string>
     <string name="about_title">关于鲸鱼娘桌宠</string>
     <string name="about_open_github">打开 GitHub 仓库</string>
 

@@ -18,7 +18,7 @@
             android:paddingStart="24dp"
             android:paddingTop="24dp"
             android:paddingEnd="24dp"
-            android:paddingBottom="330dp">
+            android:paddingBottom="380dp">
 
             <TextView
                 android:layout_width="match_parent"
@@ -87,6 +87,28 @@
             android:layout_gravity="end"
             android:layout_marginTop="8dp"
             android:text="@string/wallpaper_entry" />
+
+        <!-- 是否在最近任务中隐藏 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/recents_hide_title"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_recents"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
 
         <Button
             style="@style/Widget.WhalePet.Button"
