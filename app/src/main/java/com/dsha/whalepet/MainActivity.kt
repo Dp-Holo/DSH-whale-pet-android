@@ -226,15 +226,15 @@ class MainActivity : AppCompatActivity() {
         tabLineLoss = findViewById(R.id.tab_line_loss)
         tabLineNormal.setOnClickListener {
             switchLineType(WhaleLines.Type.NORMAL)
-            scheduleLineDockIfNeeded()
+            onLineTabClicked()
         }
         tabLineGain.setOnClickListener {
             switchLineType(WhaleLines.Type.GAIN)
-            scheduleLineDockIfNeeded()
+            onLineTabClicked()
         }
         tabLineLoss.setOnClickListener {
             switchLineType(WhaleLines.Type.LOSS)
-            scheduleLineDockIfNeeded()
+            onLineTabClicked()
         }
 
         switchLineType(WhaleLines.Type.NORMAL)
@@ -450,6 +450,37 @@ class MainActivity : AppCompatActivity() {
         }
         lineDockRunnable = runnable
         mainHandler.postDelayed(runnable, allDoneAt + LINE_TAB_DOCK_DELAY_MS)
+    }
+
+    /**
+     * 点击二级菜单按钮后：
+     * - 已贴边：先播放"展开"动画（从贴边位置滑回完整），再 0.8s 后贴边；
+     * - 未贴边：保持完整，重新计时 0.8s 后贴边。
+     * 注意：不再从屏幕外重播入场动画（那是"重复播放"）。
+     */
+    private fun onLineTabClicked() {
+        if (currentPage != LINE_PAGE_INDEX) return
+        if (!lineTabsDocked) {
+            scheduleLineDockIfNeeded()
+            return
+        }
+        cancelLineDockTimer()
+        lineTabsDocked = false
+        lineTabButtons().forEach { btn ->
+            btn.animate().cancel()
+            btn.animate()
+                .translationX(0f)
+                .alpha(1f)
+                .setDuration(200L)
+                .start()
+        }
+        fabMenu.animate().cancel()
+        fabMenu.animate()
+            .translationX(0f)
+            .alpha(1f)
+            .setDuration(200L)
+            .start()
+        scheduleLineDockIfNeeded()
     }
 
     /** 若当前尚未贴边，则从此刻起 0.8s 后贴边（点击分类切换后调用）。 */
