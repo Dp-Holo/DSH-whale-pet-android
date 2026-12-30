@@ -1,10 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 台词管理页。
-     结构：列表面板 + 底部标题/添加 + FAB 上方悬浮的分类按钮组。 -->
+     结构：左上标题 + 列表面板 + 列表末尾"添加台词" + FAB 上方悬浮的分类按钮组。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipChildren="false">
+
+    <!-- 标题：左上角固定 -->
+    <TextView
+        android:id="@+id/lines_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|top"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/lines_title"
+        android:textColor="@color/text_primary"
+        android:textSize="20sp"
+        android:textStyle="bold" />
 
     <!-- 列表面板：圆角矩形 -->
     <FrameLayout
@@ -26,7 +40,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingStart="16dp"
-                android:paddingTop="16dp"
+                android:paddingTop="60dp"
                 android:paddingEnd="16dp"
                 android:paddingBottom="240dp">
 
@@ -43,51 +57,18 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:orientation="vertical" />
+
+                <!-- 添加台词：单列按钮，放在列表末尾 -->
+                <Button
+                    style="@style/Widget.WhalePet.Button.Primary"
+                    android:id="@+id/btn_add_line"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/add_line_hint" />
             </LinearLayout>
         </ScrollView>
     </FrameLayout>
-
-    <!-- 底部操作区：只保留标题与添加 -->
-    <LinearLayout
-        android:id="@+id/lines_action_bar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="@android:color/transparent"
-        android:elevation="0dp"
-        android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingTop="12dp"
-        android:paddingEnd="68dp"
-        android:paddingBottom="16dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/lines_title"
-                android:textColor="@color/text_primary"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <ImageButton
-                android:id="@+id/btn_add_line"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@null"
-                android:contentDescription="@string/add_line_hint"
-                android:padding="8dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_add_line" />
-        </LinearLayout>
-    </LinearLayout>
 
     <!-- FAB 上方悬浮分类：上为未选中（白底蓝字+蓝色细描边），选中为蓝底白字 -->
     <LinearLayout
