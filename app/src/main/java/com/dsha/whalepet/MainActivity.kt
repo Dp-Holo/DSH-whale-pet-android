@@ -487,6 +487,59 @@ class MainActivity : AppCompatActivity() {
             .start()
     }
 
+    private fun updateMenuSelection(index: Int) {
+        val items = intArrayOf(
+            R.id.menu_plugins, R.id.menu_home, R.id.menu_lines, R.id.menu_settings
+        )
+        val indicators = intArrayOf(
+            R.id.ind_plugins, R.id.ind_home, R.id.ind_lines, R.id.ind_settings
+        )
+        val bgSelected = androidx.core.content.ContextCompat.getColor(this, R.color.menu_selected)
+        items.forEachIndexed { i, id ->
+            val active = i == index
+            findViewById<View>(id).setBackgroundColor(
+                if (active) bgSelected else android.graphics.Color.TRANSPARENT
+            )
+            findViewById<View>(indicators[i]).visibility =
+                if (active) View.VISIBLE else View.INVISIBLE
+        }
+    }
+
+
+    // ── 台词管理实现 ─────────────────────────────────────────
+
+    /** 切换台词类别（普通 / 充值 / 消费），并重新加载该类别列表。 */
+    private fun switchLineType(type: WhaleLines.Type) {
+        lineType = type
+        styleLineTab(tabLineNormal, type == WhaleLines.Type.NORMAL)
+        styleLineTab(tabLineGain, type == WhaleLines.Type.GAIN)
+        styleLineTab(tabLineLoss, type == WhaleLines.Type.LOSS)
+        lines.clear()
+        lines.addAll(WhaleLines.load(this, type))
+        renderLines()
+    }
+
+    /**
+     * 台词分类（FAB 上方悬浮按钮组）的选中态。
+     *
+     * 未选中：与页面同底色（无底色感）+ 蓝字 + 1dp 蓝色细描边；
+     * 选中：蓝底 + 白字。不加阴影与位移（悬浮通过 FAB 上方的位置表达）。
+     */
+    private fun styleLineTab(btn: Button, active: Boolean) {
+        val density = resources.displayMetrics.density
+        val blue = androidx.core.content.ContextCompat.getColor(this, R.color.brand_primary)
+        val page = androidx.core.content.ContextCompat.getColor(this, R.color.surface_page)
+        val white = androidx.core.content.ContextCompat.getColor(this, R.color.f2f4f5)
+
+        btn.backgroundTintList = android.content.res.ColorStateList.valueOf(if (active) blue else page)
+        btn.setTextColor(if (active) white else blue)
+        (btn as? com.google.android.material.button.MaterialButton)?.let { mb ->
+            mb.strokeWidth = if (active) 0 else (1 * density).toInt()
+            mb.strokeColor = android.content.res.ColorStateList.valueOf(blue)
+        }
+        btn.elevation = 0f
+    }
+
     /** 以条目形式渲染台词列表（每项右下角：🖊 编辑 / ❌ 删除）。 */
     private fun renderLines() {
         llLines.removeAllViews()
