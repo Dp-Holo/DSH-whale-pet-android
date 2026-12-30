@@ -55,8 +55,6 @@ class MainActivity : AppCompatActivity() {
         const val AUTO_GRANT_RETRY_INTERVAL_MS = 5 * 60_000L
         /** 台词页索引（0=插件，1=主页，2=台词，3=设置） */
         const val LINE_PAGE_INDEX = 2
-        /** 抽屉关闭动画时长（约 250ms），等它收起再播菜单入场 */
-        const val DRAWER_CLOSE_DELAY_MS = 280L
     }
 
     private lateinit var btnToggle: Button
@@ -75,6 +73,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var llPlugins: LinearLayout
     /** 自动授权尝试的节流时间戳（返回界面时最多每 5 分钟试一次） */
     private var lastAutoGrantAttemptAt = 0L
+    /** 二级菜单入场是否挂起：等抽屉完全收起后再播放 */
+    private var pendingLineTabsEnter = false
 
     /** 台词管理：当前编辑中的台词池（与本地存储同步）。 */
     private lateinit var llLines: LinearLayout
@@ -258,6 +258,14 @@ class MainActivity : AppCompatActivity() {
                 // 打开时去掉阴影：与抽屉同色、无分层，视觉上"融进"菜单栏
                 fabMenu.elevation = if (open) 0f else resources.displayMetrics.density * 6f
             }
+
+            override fun onDrawerClosed(drawerView: android.view.View) {
+                // 必须等抽屉完全收起再滑入二级菜单，否则抽屉还在缩起时按钮就动了
+                if (pendingLineTabsEnter) {
+                    pendingLineTabsEnter = false
+                    playLineTabsEnter()
+                }
+            }
         })
         findViewById<View>(R.id.menu_plugins).setOnClickListener { selectPage(0) }
         findViewById<View>(R.id.menu_home).setOnClickListener { selectPage(1) }
@@ -332,17 +340,25 @@ class MainActivity : AppCompatActivity() {
     /** 点击菜单项：切页并收起抽屉。 */
     private fun selectPage(index: Int) {
         showPage(index)
-        drawerLayout.closeDrawer(android.view.Gravity.END)
-        if (index == LINE_PAGE_INDEX) {
-            // 立即把二级菜单移到屏外，再等抽屉收起后滑入。
-            // 否则 showPage 后的 280ms 延迟里，按钮会先出现在最终位置，随后突然消失再滑入（闪现 bug）。
+        val toLines = index == LINE_PAGE_INDEX
+        if (toLines) {
+            // 立即把二级菜单移到屏外：避免抽屉关闭期间按钮先出现在最终位置（闪现）。
             val tabs = lineTabButtons()
             val offscreen = lineTabsOffscreen()
             tabs.forEach { btn ->
                 btn.animate().cancel()
                 btn.translationX = offscreen
             }
-            drawerLayout.postDelayed({ playLineTabsEnter() }, DRAWER_CLOSE_DELAY_MS)
+        }
+        // 用 onDrawerClosed 触发动画：等抽屉完全收起再开始，不依赖固定延迟。
+        pendingLineTabsEnter = toLines
+        if (drawerLayout.isDrawerOpen(android.view.Gravity.END) ||
+            drawerLayout.isDrawerVisible(android.view.Gravity.END)
+        ) {
+            drawerLayout.closeDrawer(android.view.Gravity.END)
+        } else if (toLines) {
+            pendingLineTabsEnter = false
+            playLineTabsEnter()
         }
     }
 
@@ -368,8 +384,8 @@ class MainActivity : AppCompatActivity() {
         tabs.forEachIndexed { i, btn ->
             btn.animate()
                 .translationX(0f)
-                .setStartDelay(i * 70L)
-                .setDuration(220L)
+                .setStartDelay(i * 90L)
+                .setDuration(320L)
                 .setInterpolator(android.view.animation.DecelerateInterpolator())
                 .start()
         }
