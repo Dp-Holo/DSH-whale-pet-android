@@ -53,6 +53,10 @@ class MainActivity : AppCompatActivity() {
 
         /** 自动授权重试的最小间隔：避免每次回界面都执行系统命令 */
         const val AUTO_GRANT_RETRY_INTERVAL_MS = 5 * 60_000L
+        /** 台词页索引（0=插件，1=主页，2=台词，3=设置） */
+        const val LINE_PAGE_INDEX = 2
+        /** 抽屉关闭动画时长（约 250ms），等它收起再播菜单入场 */
+        const val DRAWER_CLOSE_DELAY_MS = 280L
     }
 
     private lateinit var btnToggle: Button
@@ -329,6 +333,33 @@ class MainActivity : AppCompatActivity() {
     private fun selectPage(index: Int) {
         showPage(index)
         drawerLayout.closeDrawer(android.view.Gravity.END)
+        if (index == LINE_PAGE_INDEX) {
+            // 二级菜单（台词分类）等抽屉收起后，从屏幕右缘依次滑入
+            drawerLayout.postDelayed({ playLineTabsEnter() }, DRAWER_CLOSE_DELAY_MS)
+        }
+    }
+
+    /**
+     * 二级菜单入场动画：从屏幕右侧边缘滑入到 FAB 上方。
+     * 顺序 = 最底部（消费）→ 中间（充值）→ 最顶部（普通），错峰 70ms。
+     */
+    private fun playLineTabsEnter() {
+        if (currentPage != LINE_PAGE_INDEX) return
+        val tabs = listOf(tabLineLoss, tabLineGain, tabLineNormal)
+        val density = resources.displayMetrics.density
+        val offscreen = resources.displayMetrics.widthPixels.toFloat() + 48f * density
+        tabs.forEach { btn ->
+            btn.animate().cancel()
+            btn.translationX = offscreen
+        }
+        tabs.forEachIndexed { i, btn ->
+            btn.animate()
+                .translationX(0f)
+                .setStartDelay(i * 70L)
+                .setDuration(220L)
+                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                .start()
+        }
     }
 
     /** 菜单选中态：左侧蓝色细竖条 + 该选项条浅蓝背景。 */

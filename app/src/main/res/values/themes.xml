@@ -61,8 +61,9 @@
         <item name="cornerRadius">12dp</item>
         <item name="strokeColor">@color/brand_primary</item>
         <item name="strokeWidth">1dp</item>
-        <item name="android:minWidth">64dp</item>
-        <item name="android:minHeight">40dp</item>
+        <item name="android:minWidth">52dp</item>
+        <item name="android:minHeight">36dp</item>
+        <item name="android:textSize">12sp</item>
     </style>
 
     <style name="Widget.WhalePet.Button.Primary" parent="Widget.Material3.Button.TonalButton">
