@@ -365,45 +365,24 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * 台词分类的选中态。
+     * 台词分类（FAB 上方悬浮按钮组）的选中态。
      *
-     * 未选中：蓝底白字、带阴影（浮起的标签）；选中：白底蓝字、
-     * 无阴影并向左浮出 4dp（120ms 过渡），贴向列表一侧。
-     * 白色与台词卡片一致（@color/surface_card），配合操作区使用页面底色，
-     * 视觉上像"卡片列表延续下来的一张"，与列表连成一体。
-     *
-     * 不用 selector 的原因：选中项需要位移与描边，backgroundTint 无法表达；
-     * 统一在这里用代码切换，保证三个按钮状态一致。
+     * 未选中：与页面同底色（无底色感）+ 蓝字 + 1dp 蓝色细描边；
+     * 选中：蓝底 + 白字。不加阴影与位移（悬浮通过 FAB 上方的位置表达）。
      */
     private fun styleLineTab(btn: Button, active: Boolean) {
         val density = resources.displayMetrics.density
         val blue = androidx.core.content.ContextCompat.getColor(this, R.color.brand_primary)
+        val page = androidx.core.content.ContextCompat.getColor(this, R.color.surface_page)
         val white = androidx.core.content.ContextCompat.getColor(this, R.color.f2f4f5)
-        val card = androidx.core.content.ContextCompat.getColor(this, R.color.surface_card)
 
-        btn.backgroundTintList = android.content.res.ColorStateList.valueOf(if (active) card else blue)
-        btn.setTextColor(if (active) blue else white)
+        btn.backgroundTintList = android.content.res.ColorStateList.valueOf(if (active) blue else page)
+        btn.setTextColor(if (active) white else blue)
         (btn as? com.google.android.material.button.MaterialButton)?.let { mb ->
-            // 扁平化"索引贴"：外侧（右）圆角、内侧（左）直角，所有标签一致
-            val right = 10 * density
-            mb.shapeAppearanceModel = mb.shapeAppearanceModel.toBuilder()
-                .setTopLeftCornerSize(0f)
-                .setBottomLeftCornerSize(0f)
-                .setTopRightCornerSize(right)
-                .setBottomRightCornerSize(right)
-                .build()
-            // 取消描边：描边会在贴纸左侧形成"隔断线"，与页边线重复
-            mb.strokeWidth = 0
+            mb.strokeWidth = if (active) 0 else (1 * density).toInt()
+            mb.strokeColor = android.content.res.ColorStateList.valueOf(blue)
         }
-        // elevation 阴影四周均匀，无法只删左侧；按要求取消整体阴影，
-        // "浮起"改由左移抽出 + 压住页边线表达（纯扁平）。
         btn.elevation = 0f
-        btn.animate()
-            .translationX(if (active) -8 * density else 0f)
-            .scaleX(1f)
-            .scaleY(1f)
-            .setDuration(120)
-            .start()
     }
 
     /** 以条目形式渲染台词列表（每项右下角：🖊 编辑 / ❌ 删除）。 */

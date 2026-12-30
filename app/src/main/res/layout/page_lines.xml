@@ -1,20 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 台词管理页。
-     结构：左侧列表面板（圆角 + 阴影）+ 右侧贴边竖排分类 + 底部标题/添加。 -->
+     结构：列表面板 + 底部标题/添加 + FAB 上方悬浮的分类按钮组。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:clipChildren="false">
+    android:layout_height="match_parent">
 
-    <!-- 列表面板：圆角矩形 + 阴影，右侧留出竖排标签的宽度 -->
+    <!-- 列表面板：圆角矩形 -->
     <FrameLayout
         android:id="@+id/lines_list_panel"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginStart="0dp"
-        android:layout_marginTop="0dp"
-        android:layout_marginEnd="44dp"
-        android:layout_marginBottom="0dp"
         android:background="@drawable/bg_list_panel"
         android:elevation="0dp">
 
@@ -31,7 +26,7 @@
                 android:paddingStart="16dp"
                 android:paddingTop="16dp"
                 android:paddingEnd="16dp"
-                android:paddingBottom="104dp">
+                android:paddingBottom="240dp">
 
                 <TextView
                     android:layout_width="match_parent"
@@ -49,15 +44,6 @@
             </LinearLayout>
         </ScrollView>
     </FrameLayout>
-
-    <!-- 书页边线：代替阴影，表示"一叠纸"的侧边 -->
-    <View
-        android:id="@+id/page_edge_line"
-        android:layout_width="2dp"
-        android:layout_height="match_parent"
-        android:layout_gravity="end|top"
-        android:layout_marginEnd="42dp"
-        android:background="@color/page_edge" />
 
     <!-- 底部操作区：只保留标题与添加 -->
     <LinearLayout
@@ -101,48 +87,37 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- 右侧贴边竖排分类：FrameLayout 固定槽位，便于用 z 序控制阴影压在谁身上 -->
-    <FrameLayout
-        android:id="@+id/lines_tab_rail"
-        android:layout_width="44dp"
-        android:layout_height="240dp"
-        android:layout_gravity="end|top"
-        android:layout_marginTop="132dp"
-        android:clipChildren="false"
-        android:clipToPadding="false">
+    <!-- FAB 上方悬浮分类：上为未选中（白底蓝字+蓝色细描边），选中为蓝底白字 -->
+    <LinearLayout
+        android:id="@+id/lines_tab_menu"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|bottom"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="72dp"
+        android:orientation="vertical">
 
         <Button
-            style="@style/Widget.WhalePet.Button"
+            style="@style/Widget.WhalePet.Button.Tab"
             android:id="@+id/tab_line_normal"
-            android:layout_width="44dp"
-            android:layout_height="64dp"
-            android:layout_gravity="top|start"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:text="@string/line_type_normal_v"
-            android:textSize="15sp" />
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/line_type_normal" />
 
         <Button
-            style="@style/Widget.WhalePet.Button"
+            style="@style/Widget.WhalePet.Button.Tab"
             android:id="@+id/tab_line_gain"
-            android:layout_width="44dp"
-            android:layout_height="64dp"
-            android:layout_gravity="top|start"
-            android:layout_marginTop="80dp"
-            android:gravity="center"
-            android:text="@string/line_type_gain_v"
-            android:textSize="15sp" />
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/line_type_gain" />
 
         <Button
-            style="@style/Widget.WhalePet.Button"
+            style="@style/Widget.WhalePet.Button.Tab"
             android:id="@+id/tab_line_loss"
-            android:layout_width="44dp"
-            android:layout_height="64dp"
-            android:layout_gravity="top|start"
-            android:layout_marginTop="152dp"
-            android:gravity="center"
-            android:text="@string/line_type_loss_v"
-            android:textSize="15sp" />
-
-</FrameLayout>
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/line_type_loss" />
+    </LinearLayout>
 </FrameLayout>
