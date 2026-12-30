@@ -334,10 +334,24 @@ class MainActivity : AppCompatActivity() {
         showPage(index)
         drawerLayout.closeDrawer(android.view.Gravity.END)
         if (index == LINE_PAGE_INDEX) {
-            // 二级菜单（台词分类）等抽屉收起后，从屏幕右缘依次滑入
+            // 立即把二级菜单移到屏外，再等抽屉收起后滑入。
+            // 否则 showPage 后的 280ms 延迟里，按钮会先出现在最终位置，随后突然消失再滑入（闪现 bug）。
+            val tabs = lineTabButtons()
+            val offscreen = lineTabsOffscreen()
+            tabs.forEach { btn ->
+                btn.animate().cancel()
+                btn.translationX = offscreen
+            }
             drawerLayout.postDelayed({ playLineTabsEnter() }, DRAWER_CLOSE_DELAY_MS)
         }
     }
+
+    /** 台词分类三枚按钮，按动画顺序：最底部（消费）→ 中间（充值）→ 最顶部（普通）。 */
+    private fun lineTabButtons(): List<Button> = listOf(tabLineLoss, tabLineGain, tabLineNormal)
+
+    /** 完全移出屏幕右缘所需的位移。 */
+    private fun lineTabsOffscreen(): Float =
+        resources.displayMetrics.widthPixels.toFloat() + 48f * resources.displayMetrics.density
 
     /**
      * 二级菜单入场动画：从屏幕右侧边缘滑入到 FAB 上方。
@@ -345,9 +359,8 @@ class MainActivity : AppCompatActivity() {
      */
     private fun playLineTabsEnter() {
         if (currentPage != LINE_PAGE_INDEX) return
-        val tabs = listOf(tabLineLoss, tabLineGain, tabLineNormal)
-        val density = resources.displayMetrics.density
-        val offscreen = resources.displayMetrics.widthPixels.toFloat() + 48f * density
+        val tabs = lineTabButtons()
+        val offscreen = lineTabsOffscreen()
         tabs.forEach { btn ->
             btn.animate().cancel()
             btn.translationX = offscreen
