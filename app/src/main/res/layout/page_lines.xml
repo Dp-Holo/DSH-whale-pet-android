@@ -3,7 +3,8 @@
      结构：列表面板 + 底部标题/添加 + FAB 上方悬浮的分类按钮组。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:clipChildren="false">
 
     <!-- 列表面板：圆角矩形 -->
     <FrameLayout
@@ -96,6 +97,8 @@
         android:layout_gravity="end|bottom"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="110dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical">
 
         <Button

@@ -226,31 +226,19 @@ class MainActivity : AppCompatActivity() {
         tabLineLoss = findViewById(R.id.tab_line_loss)
         tabLineNormal.setOnClickListener {
             switchLineType(WhaleLines.Type.NORMAL)
-            playLineTabsEnter()
+            scheduleLineDockIfNeeded()
         }
         tabLineGain.setOnClickListener {
             switchLineType(WhaleLines.Type.GAIN)
-            playLineTabsEnter()
+            scheduleLineDockIfNeeded()
         }
         tabLineLoss.setOnClickListener {
             switchLineType(WhaleLines.Type.LOSS)
-            playLineTabsEnter()
+            scheduleLineDockIfNeeded()
         }
-        // 台词列表里任何触摸（滚动 / 点空白）都算"有操作"：未贴边时立即贴边；
-        // 已贴边时保持贴边（不恢复完整显示）。
-        findViewById<android.widget.ScrollView>(R.id.lines_scroll).setOnTouchListener { _, ev ->
-            if (ev.action == android.view.MotionEvent.ACTION_DOWN &&
-                !lineTabsDocked && currentPage == LINE_PAGE_INDEX
-            ) {
-                dockLineTabs()
-            }
-            false
-        }
+
         switchLineType(WhaleLines.Type.NORMAL)
-        findViewById<View>(R.id.btn_add_line).setOnClickListener {
-            dockLineTabs()   // 点"添加"也算操作：立即贴边
-            showLineDialog(null)
-        }
+        findViewById<View>(R.id.btn_add_line).setOnClickListener { showLineDialog(null) }
 
         // ── 底栏分页：主页 / 台词管理 / 设置 ──────────────────
         // 右下角菜单 + 右侧抽屉（替代原底部 tab）
@@ -275,6 +263,12 @@ class MainActivity : AppCompatActivity() {
                 if (open != menuIconOpen) {
                     menuIconOpen = open
                     animateMenuIcon(open)
+                }
+                if (open) {
+                    // 打开抽屉时 FAB 是 ×，必须完整显示（不能停留在贴边半出屏状态）
+                    fabMenu.animate().cancel()
+                    fabMenu.translationX = 0f
+                    fabMenu.alpha = 1f
                 }
                 fabMenu.backgroundTintList = android.content.res.ColorStateList.valueOf(
                     androidx.core.content.ContextCompat.getColor(
@@ -302,6 +296,10 @@ class MainActivity : AppCompatActivity() {
                 if (pendingLineTabsEnter) {
                     pendingLineTabsEnter = false
                     playLineTabsEnter()
+                } else if (currentPage == LINE_PAGE_INDEX && lineTabsDocked) {
+                    // 抽屉关闭回到台词页：恢复之前的贴边状态（FAB 曾为 × 恢复过完整）
+                    lineTabsDocked = false
+                    dockLineTabs()
                 }
             }
         })
@@ -454,6 +452,15 @@ class MainActivity : AppCompatActivity() {
         mainHandler.postDelayed(runnable, allDoneAt + LINE_TAB_DOCK_DELAY_MS)
     }
 
+    /** 若当前尚未贴边，则从此刻起 0.8s 后贴边（点击分类切换后调用）。 */
+    private fun scheduleLineDockIfNeeded() {
+        if (lineTabsDocked || currentPage != LINE_PAGE_INDEX) return
+        cancelLineDockTimer()
+        val runnable = Runnable { if (currentPage == LINE_PAGE_INDEX) dockLineTabs() }
+        lineDockRunnable = runnable
+        mainHandler.postDelayed(runnable, LINE_TAB_DOCK_DELAY_MS)
+    }
+
     /** 取消"自动贴边"的 0.8s 计时。 */
     private fun cancelLineDockTimer() {
         lineDockRunnable?.let { mainHandler.removeCallbacks(it) }
@@ -469,19 +476,25 @@ class MainActivity : AppCompatActivity() {
         if (lineTabsDocked) return
         lineTabsDocked = true
         val density = resources.displayMetrics.density
+        // 贴边 = 中心对齐屏幕右缘：平移 半宽 + 右边距（否则还露着 16dp 边距，贴不实）
+        val menuMarginEnd = (findViewById<View>(R.id.lines_tab_menu)
+            .layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.marginEnd
+            ?.toFloat() ?: (16f * density)
         lineTabButtons().forEach { btn ->
             btn.animate().cancel()
             val half = (if (btn.width > 0) btn.width.toFloat() else 52f * density) / 2f
             btn.animate()
-                .translationX(half)
+                .translationX(half + menuMarginEnd)
                 .alpha(0.5f)
                 .setDuration(200L)
                 .start()
         }
         fabMenu.animate().cancel()
+        val fabMarginEnd = (fabMenu.layoutParams as? android.view.ViewGroup.MarginLayoutParams)
+            ?.marginEnd?.toFloat() ?: (16f * density)
         val fabHalf = (if (fabMenu.width > 0) fabMenu.width.toFloat() else 40f * density) / 2f
         fabMenu.animate()
-            .translationX(fabHalf)
+            .translationX(fabHalf + fabMarginEnd)
             .alpha(0.5f)
             .setDuration(200L)
             .start()
