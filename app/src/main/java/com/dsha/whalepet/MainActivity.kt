@@ -257,10 +257,17 @@ class MainActivity : AppCompatActivity() {
                 )
                 // 打开时去掉阴影：与抽屉同色、无分层，视觉上"融进"菜单栏
                 fabMenu.elevation = if (open) 0f else resources.displayMetrics.density * 6f
+
+                // 抽屉正在收起（还没完全收起）时就开始二级菜单滑入：
+                // slideOffset 1→0 表示收起，降到 0.85 即已开始收，不等完全关闭。
+                if (pendingLineTabsEnter && slideOffset < 0.85f) {
+                    pendingLineTabsEnter = false
+                    playLineTabsEnter()
+                }
             }
 
             override fun onDrawerClosed(drawerView: android.view.View) {
-                // 必须等抽屉完全收起再滑入二级菜单，否则抽屉还在缩起时按钮就动了
+                // 兜底：万一 slide 回调没赶上，抽屉完全关闭时也要播
                 if (pendingLineTabsEnter) {
                     pendingLineTabsEnter = false
                     playLineTabsEnter()
