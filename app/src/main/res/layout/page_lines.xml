@@ -14,6 +14,7 @@
         android:elevation="0dp">
 
         <ScrollView
+            android:id="@+id/lines_scroll"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:fillViewport="true"

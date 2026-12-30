@@ -55,6 +55,10 @@ class MainActivity : AppCompatActivity() {
         const val AUTO_GRANT_RETRY_INTERVAL_MS = 5 * 60_000L
         /** 台词页索引（0=插件，1=主页，2=台词，3=设置） */
         const val LINE_PAGE_INDEX = 2
+        /** 二级菜单滑入：单个按钮时长 / 相邻错峰 / 到位后自动贴边等待 */
+        const val LINE_TAB_DURATION_MS = 320L
+        const val LINE_TAB_STAGGER_MS = 90L
+        const val LINE_TAB_DOCK_DELAY_MS = 800L
     }
 
     private lateinit var btnToggle: Button
@@ -75,6 +79,11 @@ class MainActivity : AppCompatActivity() {
     private var lastAutoGrantAttemptAt = 0L
     /** 二级菜单入场是否挂起：等抽屉完全收起后再播放 */
     private var pendingLineTabsEnter = false
+    /** 台词分类是否已贴边（向右移出半宽 + 半透明） */
+    private var lineTabsDocked = false
+    /** 0.8s 后自动贴边的计时任务 */
+    private var lineDockRunnable: Runnable? = null
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     /** 台词管理：当前编辑中的台词池（与本地存储同步）。 */
     private lateinit var llLines: LinearLayout
@@ -215,11 +224,33 @@ class MainActivity : AppCompatActivity() {
         tabLineNormal = findViewById(R.id.tab_line_normal)
         tabLineGain = findViewById(R.id.tab_line_gain)
         tabLineLoss = findViewById(R.id.tab_line_loss)
-        tabLineNormal.setOnClickListener { switchLineType(WhaleLines.Type.NORMAL) }
-        tabLineGain.setOnClickListener { switchLineType(WhaleLines.Type.GAIN) }
-        tabLineLoss.setOnClickListener { switchLineType(WhaleLines.Type.LOSS) }
+        tabLineNormal.setOnClickListener {
+            switchLineType(WhaleLines.Type.NORMAL)
+            playLineTabsEnter()
+        }
+        tabLineGain.setOnClickListener {
+            switchLineType(WhaleLines.Type.GAIN)
+            playLineTabsEnter()
+        }
+        tabLineLoss.setOnClickListener {
+            switchLineType(WhaleLines.Type.LOSS)
+            playLineTabsEnter()
+        }
+        // 台词列表里任何触摸（滚动 / 点空白）都算"有操作"：未贴边时立即贴边；
+        // 已贴边时保持贴边（不恢复完整显示）。
+        findViewById<android.widget.ScrollView>(R.id.lines_scroll).setOnTouchListener { _, ev ->
+            if (ev.action == android.view.MotionEvent.ACTION_DOWN &&
+                !lineTabsDocked && currentPage == LINE_PAGE_INDEX
+            ) {
+                dockLineTabs()
+            }
+            false
+        }
         switchLineType(WhaleLines.Type.NORMAL)
-        findViewById<View>(R.id.btn_add_line).setOnClickListener { showLineDialog(null) }
+        findViewById<View>(R.id.btn_add_line).setOnClickListener {
+            dockLineTabs()   // 点"添加"也算操作：立即贴边
+            showLineDialog(null)
+        }
 
         // ── 底栏分页：主页 / 台词管理 / 设置 ──────────────────
         // 右下角菜单 + 右侧抽屉（替代原底部 tab）
@@ -311,6 +342,13 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.page_settings).visibility = if (index == 3) View.VISIBLE else View.GONE
         currentPage = index
         updateMenuSelection(index)
+        if (index != LINE_PAGE_INDEX) {
+            cancelLineDockTimer()
+            lineTabsDocked = false
+            fabMenu.animate().cancel()
+            fabMenu.translationX = 0f
+            fabMenu.alpha = 1f
+        }
     }
 
     /**
@@ -378,78 +416,75 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * 二级菜单入场动画：从屏幕右侧边缘滑入到 FAB 上方。
-     * 顺序 = 最底部（消费）→ 中间（充值）→ 最顶部（普通），错峰 70ms。
+     * 顺序 = 最底部（消费）→ 中间（充值）→ 最顶部（普通），错峰 90ms。
+     * 所有按钮到位后开始 0.8s 倒计时：期间无操作 → 自动贴边；有操作 → 立即贴边。
      */
     private fun playLineTabsEnter() {
         if (currentPage != LINE_PAGE_INDEX) return
+        cancelLineDockTimer()
+        lineTabsDocked = false
+        // FAB 恢复完整显示（可能之前处于贴边半透明状态）
+        fabMenu.animate().cancel()
+        fabMenu.translationX = 0f
+        fabMenu.alpha = 1f
+
         val tabs = lineTabButtons()
         val offscreen = lineTabsOffscreen()
         tabs.forEach { btn ->
             btn.animate().cancel()
             btn.translationX = offscreen
+            btn.alpha = 1f
         }
         tabs.forEachIndexed { i, btn ->
             btn.animate()
                 .translationX(0f)
-                .setStartDelay(i * 90L)
-                .setDuration(320L)
+                .alpha(1f)
+                .setStartDelay(i * LINE_TAB_STAGGER_MS)
+                .setDuration(LINE_TAB_DURATION_MS)
                 .setInterpolator(android.view.animation.DecelerateInterpolator())
                 .start()
         }
-    }
 
-    /** 菜单选中态：左侧蓝色细竖条 + 该选项条浅蓝背景。 */
-    private fun updateMenuSelection(index: Int) {
-        val items = intArrayOf(
-            R.id.menu_plugins, R.id.menu_home, R.id.menu_lines, R.id.menu_settings
-        )
-        val indicators = intArrayOf(
-            R.id.ind_plugins, R.id.ind_home, R.id.ind_lines, R.id.ind_settings
-        )
-        val bgSelected = androidx.core.content.ContextCompat.getColor(this, R.color.menu_selected)
-        items.forEachIndexed { i, id ->
-            val active = i == index
-            findViewById<View>(id).setBackgroundColor(
-                if (active) bgSelected else android.graphics.Color.TRANSPARENT
-            )
-            findViewById<View>(indicators[i]).visibility =
-                if (active) View.VISIBLE else View.INVISIBLE
+        // 所有按钮到位后（最后一个：错峰×2 + 时长）再等 0.8s
+        val allDoneAt = LINE_TAB_STAGGER_MS * (tabs.size - 1) + LINE_TAB_DURATION_MS
+        val runnable = Runnable {
+            if (currentPage == LINE_PAGE_INDEX) dockLineTabs()
         }
+        lineDockRunnable = runnable
+        mainHandler.postDelayed(runnable, allDoneAt + LINE_TAB_DOCK_DELAY_MS)
     }
 
-
-    // ── 台词管理实现 ─────────────────────────────────────────
-
-    /** 切换台词类别（普通 / 充值 / 消费），并重新加载该类别列表。 */
-    private fun switchLineType(type: WhaleLines.Type) {
-        lineType = type
-        styleLineTab(tabLineNormal, type == WhaleLines.Type.NORMAL)
-        styleLineTab(tabLineGain, type == WhaleLines.Type.GAIN)
-        styleLineTab(tabLineLoss, type == WhaleLines.Type.LOSS)
-        lines.clear()
-        lines.addAll(WhaleLines.load(this, type))
-        renderLines()
+    /** 取消"自动贴边"的 0.8s 计时。 */
+    private fun cancelLineDockTimer() {
+        lineDockRunnable?.let { mainHandler.removeCallbacks(it) }
+        lineDockRunnable = null
     }
 
     /**
-     * 台词分类（FAB 上方悬浮按钮组）的选中态。
-     *
-     * 未选中：与页面同底色（无底色感）+ 蓝字 + 1dp 蓝色细描边；
-     * 选中：蓝底 + 白字。不加阴影与位移（悬浮通过 FAB 上方的位置表达）。
+     * 贴边：FAB 与三枚分类按钮各自向右移出自身宽度的 50%，并半透明。
+     * 贴边后仍可点击（露出左半边）。
      */
-    private fun styleLineTab(btn: Button, active: Boolean) {
+    private fun dockLineTabs() {
+        cancelLineDockTimer()
+        if (lineTabsDocked) return
+        lineTabsDocked = true
         val density = resources.displayMetrics.density
-        val blue = androidx.core.content.ContextCompat.getColor(this, R.color.brand_primary)
-        val page = androidx.core.content.ContextCompat.getColor(this, R.color.surface_page)
-        val white = androidx.core.content.ContextCompat.getColor(this, R.color.f2f4f5)
-
-        btn.backgroundTintList = android.content.res.ColorStateList.valueOf(if (active) blue else page)
-        btn.setTextColor(if (active) white else blue)
-        (btn as? com.google.android.material.button.MaterialButton)?.let { mb ->
-            mb.strokeWidth = if (active) 0 else (1 * density).toInt()
-            mb.strokeColor = android.content.res.ColorStateList.valueOf(blue)
+        lineTabButtons().forEach { btn ->
+            btn.animate().cancel()
+            val half = (if (btn.width > 0) btn.width.toFloat() else 52f * density) / 2f
+            btn.animate()
+                .translationX(half)
+                .alpha(0.5f)
+                .setDuration(200L)
+                .start()
         }
-        btn.elevation = 0f
+        fabMenu.animate().cancel()
+        val fabHalf = (if (fabMenu.width > 0) fabMenu.width.toFloat() else 40f * density) / 2f
+        fabMenu.animate()
+            .translationX(fabHalf)
+            .alpha(0.5f)
+            .setDuration(200L)
+            .start()
     }
 
     /** 以条目形式渲染台词列表（每项右下角：🖊 编辑 / ❌ 删除）。 */
