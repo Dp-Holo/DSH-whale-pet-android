@@ -58,7 +58,7 @@ class MainActivity : AppCompatActivity() {
         /** 二级菜单滑入：单个按钮时长 / 相邻错峰 / 到位后自动贴边等待 */
         const val LINE_TAB_DURATION_MS = 320L
         const val LINE_TAB_STAGGER_MS = 90L
-        const val LINE_TAB_DOCK_DELAY_MS = 800L
+        const val LINE_TAB_DOCK_DELAY_MS = 1300L
     }
 
     private lateinit var btnToggle: Button
