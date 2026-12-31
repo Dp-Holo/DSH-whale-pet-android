@@ -512,30 +512,42 @@ class MainActivity : AppCompatActivity() {
      * 贴边：FAB 与三枚分类按钮各自向右移出自身宽度的 50%，并半透明。
      * 贴边后仍可点击（露出左半边）。
      */
+    /**
+     * 贴边：FAB 与三枚分类按钮各自向右移出自身宽度的 50%，并半透明。
+     * 贴边后仍可点击（露出左半边）。
+     *
+     * 平移量按屏幕坐标算（中心对齐屏幕右缘），不再依赖 margin 计算；
+     * 按钮外层有 2dp padding 容器，容器与页面都放开 clipChildren，否则会被裁掉。
+     */
     private fun dockLineTabs() {
         cancelLineDockTimer()
         if (lineTabsDocked) return
         lineTabsDocked = true
         val density = resources.displayMetrics.density
-        // 贴边 = 中心对齐屏幕右缘：平移 半宽 + 右边距（否则还露着 16dp 边距，贴不实）
-        val menuMarginEnd = (findViewById<View>(R.id.lines_tab_menu)
-            .layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.marginEnd
-            ?.toFloat() ?: (16f * density)
+        val screenW = resources.displayMetrics.widthPixels.toFloat()
+
+        fun dockShift(view: View, fallbackWidthDp: Float): Float {
+            if (view.width > 0) {
+                val loc = IntArray(2)
+                view.getLocationOnScreen(loc)
+                // getLocationOnScreen 含当前 translationX，减去后得到零平移时的布局位置
+                val baseX = loc[0] - view.translationX
+                return screenW - (baseX + view.width / 2f)
+            }
+            return fallbackWidthDp * density / 2f + 16f * density
+        }
+
         lineTabButtons().forEach { btn ->
             btn.animate().cancel()
-            val half = (if (btn.width > 0) btn.width.toFloat() else 52f * density) / 2f
             btn.animate()
-                .translationX(half + menuMarginEnd)
+                .translationX(dockShift(btn, 52f))
                 .alpha(0.5f)
                 .setDuration(200L)
                 .start()
         }
         fabMenu.animate().cancel()
-        val fabMarginEnd = (fabMenu.layoutParams as? android.view.ViewGroup.MarginLayoutParams)
-            ?.marginEnd?.toFloat() ?: (16f * density)
-        val fabHalf = (if (fabMenu.width > 0) fabMenu.width.toFloat() else 40f * density) / 2f
         fabMenu.animate()
-            .translationX(fabHalf + fabMarginEnd)
+            .translationX(dockShift(fabMenu, 40f))
             .alpha(0.5f)
             .setDuration(200L)
             .start()
