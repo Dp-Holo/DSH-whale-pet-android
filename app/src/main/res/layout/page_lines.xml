@@ -62,7 +62,7 @@
 
                 <!-- 添加台词：单列按钮，放在列表末尾 -->
                 <Button
-                    style="@style/Widget.WhalePet.Button.Primary"
+                    style="@style/Widget.WhalePet.Button.Tab"
                     android:id="@+id/btn_add_line"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
