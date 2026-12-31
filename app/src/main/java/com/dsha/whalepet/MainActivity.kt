@@ -60,8 +60,10 @@ class MainActivity : AppCompatActivity() {
         const val LINE_TAB_STAGGER_MS = 90L
         const val LINE_TAB_DOCK_DELAY_MS = 1300L
         /** 删除确认：水波扩散/倒放时长、后台倒计时 */
-        const val DELETE_REVEAL_MS = 500L
+        const val DELETE_REVEAL_MS = 400L
         const val DELETE_CONFIRM_TIMEOUT_MS = 10_000L
+        /** 编辑时目标卡片对齐到滚动视口顶部的距离（约截图位置：屏幕上部） */
+        const val EDIT_CARD_TOP_IN_SCROLL_DP = 44f
     }
 
     private lateinit var btnToggle: Button
@@ -100,6 +102,15 @@ class MainActivity : AppCompatActivity() {
     private var confirmingDeleteCx = 0f
     private var confirmingDeleteCy = 0f
     private var confirmingDeleteMaxR = 0f
+    /** 编辑态：蒙版 + 卡片样式编辑框 + 滚动位置记录 */
+    private var editDim: EditDimView? = null
+    private var editOverlay: View? = null
+    private var editCardView: View? = null
+    private var editInput: EditText? = null
+    private var editingLineIndex = -1
+    private var editingLineItem: View? = null
+    private var editOriginalScrollY = 0
+    private lateinit var linesScroll: android.widget.ScrollView
     private lateinit var tabLineNormal: Button
     private lateinit var tabLineGain: Button
     private lateinit var tabLineLoss: Button
@@ -252,6 +263,21 @@ class MainActivity : AppCompatActivity() {
             switchLineType(WhaleLines.Type.LOSS)
             onLineTabClicked()
         }
+        // ── 编辑态（灰色蒙版 + 卡片样式编辑框 + 输入法）────────
+        editDim = findViewById(R.id.edit_dim)
+        editOverlay = findViewById(R.id.edit_overlay)
+        editCardView = findViewById(R.id.edit_card)
+        editInput = findViewById(R.id.edit_line_input)
+        linesScroll = findViewById(R.id.lines_scroll)
+        findViewById<View>(R.id.btn_edit_cancel).setOnClickListener { finishLineEdit(save = false) }
+        findViewById<View>(R.id.btn_edit_save).setOnClickListener { finishLineEdit(save = true) }
+        linesScroll.setOnScrollChangeListener { _, _, _, _, _ ->
+            if (editingLineIndex >= 0) updateEditGeometry()
+        }
+        rootLayout.viewTreeObserver.addOnGlobalLayoutListener {
+            if (editingLineIndex >= 0) updateEditGeometry()
+        }
+
         // 外层容器多出的 2dp padding 也可点：转发到按钮
         findViewById<View>(R.id.tab_wrap_normal).setOnClickListener { tabLineNormal.performClick() }
         findViewById<View>(R.id.tab_wrap_gain).setOnClickListener { tabLineGain.performClick() }
@@ -617,6 +643,116 @@ class MainActivity : AppCompatActivity() {
         btn.elevation = 0f
     }
 
+    // ── 编辑态：滚动 + 灰色蒙版（挖洞）+ 输入法 + 卡片样式编辑框 ──
+
+    /**
+     * 点击编辑按钮：同时开始
+     * 1) 页面上滚，让目标卡片位于屏幕上部；
+     * 2) 全屏灰色蒙版，仅目标卡片镂空高亮；
+     * 3) 弹输入法；
+     * 4) 在目标卡片位置显示卡片样式的编辑框（取消/保存）。
+     */
+    private fun startLineEdit(index: Int, item: View) {
+        if (index !in lines.indices) return
+        resetDeleteConfirmState()
+        val input = editInput ?: return
+        editingLineIndex = index
+        editingLineItem = item
+        editOriginalScrollY = linesScroll.scrollY
+
+        input.setText(lines[index])
+        input.setSelection(input.text.length)
+        editDim?.visibility = View.VISIBLE
+        editOverlay?.visibility = View.VISIBLE
+        updateEditGeometry()
+
+        // 向上滚动到目标卡片对齐屏幕上部（只向上滚）
+        val contentTop = item.top + llLines.top
+        val desiredPx = EDIT_CARD_TOP_IN_SCROLL_DP * resources.displayMetrics.density
+        val targetScroll = (contentTop - desiredPx).toInt().coerceAtLeast(0)
+        if (targetScroll > linesScroll.scrollY) {
+            linesScroll.smoothScrollTo(0, targetScroll)
+        }
+
+        // 调出输入法（与滚动/蒙版同帧启动）
+        input.postDelayed({
+            if (editingLineIndex != index) return@postDelayed
+            input.requestFocus()
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+            imm.showSoftInput(input, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+        }, 120L)
+    }
+
+    /** 更新蒙版洞与编辑框位置（滚动/键盘导致布局变化时调用）。 */
+    private fun updateEditGeometry() {
+        val item = editingLineItem ?: return
+        val dim = editDim ?: return
+        val overlay = editOverlay ?: return
+        val card = editCardView ?: return
+        if (editingLineIndex < 0 || !item.isAttachedToWindow) return
+        val itemLoc = IntArray(2)
+        val dimLoc = IntArray(2)
+        val overlayLoc = IntArray(2)
+        item.getLocationOnScreen(itemLoc)
+        dim.getLocationOnScreen(dimLoc)
+        overlay.getLocationOnScreen(overlayLoc)
+
+        val radius = 8f * resources.displayMetrics.density
+        val left = (itemLoc[0] - dimLoc[0]).toFloat()
+        val top = (itemLoc[1] - dimLoc[1]).toFloat()
+        dim.setHole(left, top, left + item.width, top + item.height, radius)
+
+        // 编辑框覆盖在卡片位置（overlay 与蒙版同尺寸；用卡片宽度）
+        val lp = card.layoutParams as android.widget.FrameLayout.LayoutParams
+        val cardLeft = itemLoc[0] - overlayLoc[0]
+        val cardTop = itemLoc[1] - overlayLoc[1]
+        if (lp.leftMargin != cardLeft || lp.topMargin != cardTop || lp.width != item.width) {
+            lp.leftMargin = cardLeft
+            lp.topMargin = cardTop
+            lp.width = item.width
+            card.layoutParams = lp
+        }
+    }
+
+    /** 结束编辑：保存/取消，隐藏蒙版，收回键盘，滚动回编辑前的列表位置。 */
+    private fun finishLineEdit(save: Boolean) {
+        if (editingLineIndex < 0) return
+        val index = editingLineIndex
+        val input = editInput
+        val text = input?.text?.toString()?.trim() ?: ""
+
+        // 先退出编辑态
+        editingLineIndex = -1
+        editingLineItem = null
+        editDim?.clearHole()
+        editDim?.visibility = View.GONE
+        editOverlay?.visibility = View.GONE
+        input?.clearFocus()
+        (getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+            .hideSoftInputFromWindow(input?.windowToken, 0)
+
+        if (save) {
+            if (text.isEmpty()) {
+                toast(R.string.line_empty_warn)
+            } else if (index in lines.indices) {
+                lines[index] = text
+                persistLines()   // 会 renderLines 重建列表
+            }
+        }
+        // 回到原来的列表位置（保存后列表重建，post 一帧再滚）
+        val original = editOriginalScrollY
+        linesScroll.post { linesScroll.smoothScrollTo(0, original) }
+    }
+
+    override fun onBackPressed() {
+        if (editingLineIndex >= 0) {
+            finishLineEdit(save = false)
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onBackPressed()
+    }
+
     /** 以条目形式渲染台词列表（每项右下角：🖊 编辑 / ❌ 删除）。 */
     private fun renderLines() {
         resetDeleteConfirmState()
@@ -625,7 +761,7 @@ class MainActivity : AppCompatActivity() {
         lines.forEachIndexed { index, text ->
             val item = inflater.inflate(R.layout.item_line, llLines, false)
             item.findViewById<TextView>(R.id.line_text).text = text
-            item.findViewById<View>(R.id.btn_edit_line).setOnClickListener { showLineDialog(index) }
+            item.findViewById<View>(R.id.btn_edit_line).setOnClickListener { startLineEdit(index, item) }
             item.findViewById<View>(R.id.btn_del_line).setOnClickListener { startDeleteConfirm(index, item) }
             llLines.addView(item)
         }

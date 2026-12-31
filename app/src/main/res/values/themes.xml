@@ -34,7 +34,7 @@
     -->
     <!-- 卡片删除确认按钮：透明底 + 1dp 白描边 + 白字 + 8dp 圆角 + 13sp -->
     <style name="Widget.WhalePet.Button.OutlineWhite" parent="Widget.Material3.Button.TonalButton">
-        <item name="android:minHeight">28dp</item>
+        <item name="android:minHeight">24dp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
@@ -46,6 +46,21 @@
         <item name="cornerRadius">8dp</item>
         <item name="strokeColor">@android:color/white</item>
         <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">@android:color/transparent</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+    </style>
+
+    <!-- 编辑框文字按钮（取消/保存）：蓝字、无底、无波纹 -->
+    <style name="Widget.WhalePet.Button.TextBlue" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">36dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/brand_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="rippleColor">@android:color/transparent</item>
         <item name="ensureMinTouchTargetSize">false</item>
     </style>

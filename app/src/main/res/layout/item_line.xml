@@ -86,22 +86,32 @@
                 android:layout_marginTop="12dp"
                 android:text="@string/delete_line_confirm"
                 android:textColor="#FFFFFF"
-                android:textSize="13sp" />
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
             <LinearLayout
                 android:id="@+id/confirm_actions"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="bottom|center_horizontal"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="68dp"
+                android:layout_marginEnd="68dp"
                 android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
+                <!-- 确认：左下（与编辑按钮左右对称）；取消：右下（与删除按钮对齐） -->
                 <Button
                     style="@style/Widget.WhalePet.Button.OutlineWhite"
                     android:id="@+id/btn_confirm_delete"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/confirm_ok" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
 
                 <Button
                     style="@style/Widget.WhalePet.Button.OutlineWhite"
