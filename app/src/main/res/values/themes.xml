@@ -67,6 +67,8 @@
         <item name="android:minWidth">52dp</item>
         <item name="android:minHeight">36dp</item>
         <item name="android:textSize">13sp</item>
+        <!-- 关闭 MaterialButton 默认的 48dp 最小触摸扩展，热区由外层容器精确控制 -->
+        <item name="ensureMinTouchTargetSize">false</item>
     </style>
 
     <style name="Widget.WhalePet.Button.Primary" parent="Widget.Material3.Button.TonalButton">

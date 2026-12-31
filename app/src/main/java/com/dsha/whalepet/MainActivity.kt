@@ -242,6 +242,10 @@ class MainActivity : AppCompatActivity() {
             switchLineType(WhaleLines.Type.LOSS)
             onLineTabClicked()
         }
+        // 外层容器多出的 2dp padding 也可点：转发到按钮
+        findViewById<View>(R.id.tab_wrap_normal).setOnClickListener { tabLineNormal.performClick() }
+        findViewById<View>(R.id.tab_wrap_gain).setOnClickListener { tabLineGain.performClick() }
+        findViewById<View>(R.id.tab_wrap_loss).setOnClickListener { tabLineLoss.performClick() }
 
         switchLineType(WhaleLines.Type.NORMAL)
         findViewById<View>(R.id.btn_add_line).setOnClickListener { showLineDialog(null) }
