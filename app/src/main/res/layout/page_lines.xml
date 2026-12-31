@@ -18,7 +18,7 @@
         android:fontFamily="sans-serif-medium"
         android:text="@string/lines_title"
         android:textColor="@color/text_primary"
-        android:textSize="20sp"
+        android:textSize="21sp"
         android:textStyle="bold" />
 
     <!-- 列表面板：圆角矩形 -->
@@ -51,7 +51,7 @@
                     android:layout_height="wrap_content"
                     android:alpha="0.7"
                     android:text="@string/lines_hint"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
 
                 <LinearLayout
                     android:id="@+id/ll_lines"
@@ -68,7 +68,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:text="@string/add_line_hint"
-                    android:textSize="16sp"
+                    android:textSize="13sp"
                     app:cornerRadius="8dp" />
             </LinearLayout>
         </ScrollView>
