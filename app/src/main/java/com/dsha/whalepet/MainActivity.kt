@@ -98,6 +98,12 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        // 固定浅色页面：状态栏/导航栏图标用深色（深色模式下默认白图标会看不清）
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+
         // 适配 edge-to-edge：内容整体避开顶部状态栏与底部手势小白条
         val rootLayout = findViewById<View>(R.id.root_layout)
         ViewCompat.setOnApplyWindowInsetsListener(rootLayout) { v, insets ->

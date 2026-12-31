@@ -18,6 +18,9 @@
         <item name="colorSurfaceVariant">#EDEDED</item>
         <item name="colorOutline">@color/outline_soft</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
+        <!-- 页面固定浅色，深色模式下状态栏图标强制为深色（否则白图标看不清） -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 
     <!--
