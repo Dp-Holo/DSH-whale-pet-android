@@ -665,7 +665,13 @@ class MainActivity : AppCompatActivity() {
 
         input.setText(lines[index])
         input.setSelection(input.text.length)
-        editDim?.visibility = View.VISIBLE
+        // 灰色蒙版像抽屉一样逐渐覆盖（alpha 0→1）
+        editDim?.let { dim ->
+            dim.animate().cancel()
+            dim.alpha = 0f
+            dim.visibility = View.VISIBLE
+            dim.animate().alpha(1f).setDuration(250L).start()
+        }
         editOverlay?.visibility = View.VISIBLE
         updateEditGeometry()
 
@@ -722,17 +728,21 @@ class MainActivity : AppCompatActivity() {
         val top = (itemLoc[1] - dimLoc[1]).toFloat()
         dim.setHole(left, top, left + item.width, top + item.height, radius)
 
-        // 编辑框覆盖在卡片位置（overlay 与蒙版同尺寸；用卡片宽度）
+        // 编辑框覆盖在卡片位置：宽=卡片宽；高 = max(卡片高, 内容高)——不短于卡片且按钮不被挤出
         val lp = card.layoutParams as android.widget.FrameLayout.LayoutParams
         val cardLeft = itemLoc[0] - overlayLoc[0]
         val cardTop = itemLoc[1] - overlayLoc[1]
+        val widthSpec = View.MeasureSpec.makeMeasureSpec(item.width, View.MeasureSpec.EXACTLY)
+        val heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        card.measure(widthSpec, heightSpec)
+        val desiredHeight = maxOf(item.height, card.measuredHeight)
         if (lp.leftMargin != cardLeft || lp.topMargin != cardTop ||
-            lp.width != item.width || lp.height != item.height
+            lp.width != item.width || lp.height != desiredHeight
         ) {
             lp.leftMargin = cardLeft
             lp.topMargin = cardTop
             lp.width = item.width
-            lp.height = item.height
+            lp.height = desiredHeight
             card.layoutParams = lp
         }
     }
@@ -747,9 +757,19 @@ class MainActivity : AppCompatActivity() {
         // 先退出编辑态
         editingLineIndex = -1
         editingLineItem = null
-        editDim?.clearHole()
-        editDim?.visibility = View.GONE
         editOverlay?.visibility = View.GONE
+        editDim?.let { dim ->
+            dim.animate().cancel()
+            if (dim.visibility == View.VISIBLE && dim.alpha > 0f) {
+                dim.animate().alpha(0f).setDuration(250L).withEndAction {
+                    dim.visibility = View.GONE
+                    dim.clearHole()
+                }.start()
+            } else {
+                dim.visibility = View.GONE
+                dim.clearHole()
+            }
+        }
         input?.clearFocus()
         (getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
             .hideSoftInputFromWindow(input?.windowToken, 0)
