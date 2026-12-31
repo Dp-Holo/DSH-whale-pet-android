@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
     app:cardBackgroundColor="@color/surface_card"
-    app:cardCornerRadius="12dp"
+    app:cardCornerRadius="8dp"
     app:cardElevation="0dp"
     app:strokeColor="@color/outline_soft"
     app:strokeWidth="1dp">
@@ -21,7 +21,7 @@
             android:id="@+id/line_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
+            android:textSize="16sp"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
         <LinearLayout
@@ -49,7 +49,7 @@
                 android:layout_marginEnd="8dp"
                 android:alpha="0.45"
                 android:text="/"
-                android:textSize="14sp" />
+                android:textSize="16sp" />
 
             <ImageButton
                 android:id="@+id/btn_del_line"
