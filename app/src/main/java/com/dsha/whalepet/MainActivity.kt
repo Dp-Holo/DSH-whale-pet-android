@@ -59,6 +59,9 @@ class MainActivity : AppCompatActivity() {
         const val LINE_TAB_DURATION_MS = 320L
         const val LINE_TAB_STAGGER_MS = 90L
         const val LINE_TAB_DOCK_DELAY_MS = 1300L
+        /** 删除确认：水波扩散/倒放时长、后台倒计时 */
+        const val DELETE_REVEAL_MS = 320L
+        const val DELETE_CONFIRM_TIMEOUT_MS = 10_000L
     }
 
     private lateinit var btnToggle: Button
@@ -90,6 +93,13 @@ class MainActivity : AppCompatActivity() {
     private val lines = mutableListOf<String>()
     /** 当前正在编辑的台词类别 */
     private var lineType = WhaleLines.Type.NORMAL
+    /** 台词删除确认状态：当前确认中的条目、覆盖层动画参数与 10s 计时 */
+    private var confirmingDeleteIndex = -1
+    private var confirmingDeleteItem: View? = null
+    private var deleteConfirmTimeout: Runnable? = null
+    private var confirmingDeleteCx = 0f
+    private var confirmingDeleteCy = 0f
+    private var confirmingDeleteMaxR = 0f
     private lateinit var tabLineNormal: Button
     private lateinit var tabLineGain: Button
     private lateinit var tabLineLoss: Button
@@ -351,6 +361,7 @@ class MainActivity : AppCompatActivity() {
         currentPage = index
         updateMenuSelection(index)
         if (index != LINE_PAGE_INDEX) {
+            resetDeleteConfirmState()
             cancelLineDockTimer()
             lineTabsDocked = false
             fabMenu.animate().cancel()
@@ -608,14 +619,139 @@ class MainActivity : AppCompatActivity() {
 
     /** 以条目形式渲染台词列表（每项右下角：🖊 编辑 / ❌ 删除）。 */
     private fun renderLines() {
+        resetDeleteConfirmState()
         llLines.removeAllViews()
         val inflater = LayoutInflater.from(this)
         lines.forEachIndexed { index, text ->
             val item = inflater.inflate(R.layout.item_line, llLines, false)
             item.findViewById<TextView>(R.id.line_text).text = text
             item.findViewById<View>(R.id.btn_edit_line).setOnClickListener { showLineDialog(index) }
-            item.findViewById<View>(R.id.btn_del_line).setOnClickListener { confirmDeleteLine(index) }
+            item.findViewById<View>(R.id.btn_del_line).setOnClickListener { startDeleteConfirm(index, item) }
             llLines.addView(item)
+        }
+    }
+
+    // ── 台词删除确认（红色水波 + 10s 倒计时）───────────────
+
+    private fun cancelDeleteConfirmTimeout() {
+        deleteConfirmTimeout?.let { mainHandler.removeCallbacks(it) }
+        deleteConfirmTimeout = null
+    }
+
+    /** 清空确认状态（立即隐藏覆盖层，不播动画）：用于列表重建 / 切页。 */
+    private fun resetDeleteConfirmState() {
+        cancelDeleteConfirmTimeout()
+        confirmingDeleteItem?.findViewById<View>(R.id.confirm_layer)?.visibility = View.GONE
+        confirmingDeleteIndex = -1
+        confirmingDeleteItem = null
+    }
+
+    /**
+     * 点击删除按钮：以删除按钮为原点，在卡片内扩散红色水波；
+     * 填满后淡入「是否删除本台词？」与 确认/取消；后台 10s 计时，归零自动取消。
+     */
+    private fun startDeleteConfirm(index: Int, item: View) {
+        if (confirmingDeleteItem === item) return
+        if (confirmingDeleteItem != null) cancelDeleteConfirm(animate = true)
+
+        confirmingDeleteIndex = index
+        confirmingDeleteItem = item
+
+        val layer = item.findViewById<View>(R.id.confirm_layer)
+        val textView = item.findViewById<View>(R.id.confirm_text)
+        val actions = item.findViewById<View>(R.id.confirm_actions)
+        val delBtn = item.findViewById<View>(R.id.btn_del_line)
+
+        // 删除按钮中心（相对卡片坐标）作为水波原点
+        val btnLoc = IntArray(2)
+        val itemLoc = IntArray(2)
+        delBtn.getLocationOnScreen(btnLoc)
+        item.getLocationOnScreen(itemLoc)
+        val cx = btnLoc[0] - itemLoc[0] + delBtn.width / 2f
+        val cy = btnLoc[1] - itemLoc[1] + delBtn.height / 2f
+        val maxR = kotlin.math.hypot(
+            kotlin.math.max(cx, item.width - cx).toDouble(),
+            kotlin.math.max(cy, item.height - cy).toDouble()
+        ).toFloat()
+        confirmingDeleteCx = cx
+        confirmingDeleteCy = cy
+        confirmingDeleteMaxR = maxR
+
+        item.findViewById<View>(R.id.btn_confirm_delete).setOnClickListener { performDelete(index) }
+        item.findViewById<View>(R.id.btn_cancel_delete).setOnClickListener {
+            cancelDeleteConfirm(animate = true)
+        }
+
+        // 扩散阶段只显示红色，填满后再淡入文字与按钮
+        textView.alpha = 0f
+        actions.alpha = 0f
+        layer.visibility = View.VISIBLE
+        layer.post {
+            if (confirmingDeleteItem !== item || !layer.isAttachedToWindow) return@post
+            val anim = android.view.ViewAnimationUtils.createCircularReveal(
+                layer, cx.toInt(), cy.toInt(), 0f, maxR
+            )
+            anim.duration = DELETE_REVEAL_MS
+            anim.addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    if (confirmingDeleteItem !== item) return
+                    textView.animate().alpha(1f).setDuration(160L).start()
+                    actions.animate().alpha(1f).setDuration(160L).start()
+                }
+            })
+            anim.start()
+        }
+
+        cancelDeleteConfirmTimeout()
+        val timeout = Runnable {
+            if (confirmingDeleteIndex == index) cancelDeleteConfirm(animate = true)
+        }
+        deleteConfirmTimeout = timeout
+        mainHandler.postDelayed(timeout, DELETE_CONFIRM_TIMEOUT_MS)
+    }
+
+    /** 取消删除确认：红色水波从填满倒放收缩回删除按钮，然后隐藏覆盖层。 */
+    private fun cancelDeleteConfirm(animate: Boolean) {
+        cancelDeleteConfirmTimeout()
+        val item = confirmingDeleteItem ?: return
+        val layer = item.findViewById<View>(R.id.confirm_layer)
+        val textView = item.findViewById<View>(R.id.confirm_text)
+        val actions = item.findViewById<View>(R.id.confirm_actions)
+        val cx = confirmingDeleteCx
+        val cy = confirmingDeleteCy
+        val maxR = confirmingDeleteMaxR
+        confirmingDeleteIndex = -1
+        confirmingDeleteItem = null
+
+        if (!animate || layer == null || !layer.isLaidOut ||
+            layer.visibility != View.VISIBLE
+        ) {
+            layer?.visibility = View.GONE
+            return
+        }
+        // 文字/按钮先消失，再让红色从外向内收缩
+        textView.alpha = 0f
+        actions.alpha = 0f
+        val anim = android.view.ViewAnimationUtils.createCircularReveal(
+            layer, cx.toInt(), cy.toInt(), maxR, 0f
+        )
+        anim.duration = DELETE_REVEAL_MS
+        anim.addListener(object : android.animation.AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: android.animation.Animator) {
+                layer.visibility = View.GONE
+            }
+        })
+        anim.start()
+    }
+
+    /** 点「确认」：真正删除该台词（写入并重绘列表）。 */
+    private fun performDelete(index: Int) {
+        cancelDeleteConfirmTimeout()
+        confirmingDeleteIndex = -1
+        confirmingDeleteItem = null
+        if (index in lines.indices) {
+            lines.removeAt(index)
+            persistLines()
         }
     }
 
@@ -643,19 +779,6 @@ class MainActivity : AppCompatActivity() {
                     if (isEdit) lines[index!!] = text else lines.add(text)
                     persistLines()
                 }
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    /** 删除台词：二次确认后生效。 */
-    private fun confirmDeleteLine(index: Int) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.delete_line_title)
-            .setMessage(getString(R.string.delete_line_msg, lines[index]))
-            .setPositiveButton(R.string.confirm_delete) { _, _ ->
-                lines.removeAt(index)
-                persistLines()
             }
             .setNegativeButton(R.string.cancel, null)
             .show()

@@ -51,6 +51,8 @@
     <string name="save">保存</string>
     <string name="cancel">取消</string>
     <string name="confirm_delete">删除</string>
+    <string name="delete_line_confirm">是否删除本台词？</string>
+    <string name="confirm_ok">确认</string>
 
     <!-- 电池优化白名单 -->
     <string name="battery_whitelist">加入电池优化白名单</string>

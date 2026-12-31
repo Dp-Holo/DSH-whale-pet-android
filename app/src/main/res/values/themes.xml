@@ -32,6 +32,24 @@
       统一到这里以后，新页面只写 style="@style/Widget.WhalePet.Button"，
       间距与尺寸由样式负责，布局里只留 layout_* 布局属性。
     -->
+    <!-- 卡片删除确认按钮：透明底 + 1dp 白描边 + 白字 + 8dp 圆角 + 13sp -->
+    <style name="Widget.WhalePet.Button.OutlineWhite" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">36dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="strokeColor">@android:color/white</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">@android:color/transparent</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+    </style>
+
     <!-- FAB 正圆（Material 3 默认是圆角方形） -->
     <style name="WhalePetFabCircle" parent="">
         <item name="cornerFamily">rounded</item>

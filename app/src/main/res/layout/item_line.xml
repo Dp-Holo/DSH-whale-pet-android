@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 台词条目：上方文字，右下角「编辑 / 删除」两个图标按钮（无描边圈，中间用斜杠分隔） -->
+<!-- 台词条目：上方文字，右下角「编辑 / 删除」；图标行右移 56dp 避开展开的二级菜单；
+     点删除后红色水波覆盖整卡，显示"是否删除本台词？"+ 底部居中的 确认/取消。 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -11,55 +12,105 @@
     app:strokeColor="@color/outline_soft"
     app:strokeWidth="1dp">
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
-
-        <TextView
-            android:id="@+id/line_text"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="13sp"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+        android:layout_height="match_parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:gravity="end|center_vertical"
-            android:orientation="horizontal">
-
-            <!-- 编辑：无背景圈、点按区域 44dp、图标 26dp（放大且与删除视觉一致） -->
-            <ImageButton
-                android:id="@+id/btn_edit_line"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="@null"
-                android:contentDescription="@string/edit_line_hint"
-                android:padding="7dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_edit_line" />
+            android:orientation="vertical"
+            android:padding="12dp">
 
             <TextView
+                android:id="@+id/line_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="13sp"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="56dp"
+                android:gravity="end|center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btn_edit_line"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@null"
+                    android:contentDescription="@string/edit_line_hint"
+                    android:padding="7dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_edit_line" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:alpha="0.45"
+                    android:text="/"
+                    android:textSize="13sp" />
+
+                <ImageButton
+                    android:id="@+id/btn_del_line"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@null"
+                    android:contentDescription="@string/delete_line_title"
+                    android:padding="7dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_delete_line" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 删除确认层：红色水波覆盖（扩散/倒放由代码驱动，默认隐藏） -->
+        <FrameLayout
+            android:id="@+id/confirm_layer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/delete_red"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/confirm_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:alpha="0.45"
-                android:text="/"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="12dp"
+                android:text="@string/delete_line_confirm"
+                android:textColor="#FFFFFF"
                 android:textSize="13sp" />
 
-            <ImageButton
-                android:id="@+id/btn_del_line"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="@null"
-                android:contentDescription="@string/delete_line_title"
-                android:padding="7dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_delete_line" />
-        </LinearLayout>
-    </LinearLayout>
+            <LinearLayout
+                android:id="@+id/confirm_actions"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    style="@style/Widget.WhalePet.Button.OutlineWhite"
+                    android:id="@+id/btn_confirm_delete"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/confirm_ok" />
+
+                <Button
+                    style="@style/Widget.WhalePet.Button.OutlineWhite"
+                    android:id="@+id/btn_cancel_delete"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/cancel" />
+            </LinearLayout>
+        </FrameLayout>
+    </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -16,6 +16,7 @@
     <color name="balance_main">#304BD9</color>
     <color name="balance_shadow">#C8C8C8</color>
     <color name="delta_loss">#E5484D</color>
+    <color name="delete_red">#E5484D</color>
     <color name="delta_gain">#2E9E5B</color>
 
     <!-- 卡片与表面：页面浅灰、卡片纯白，靠明度差形成层次 -->
