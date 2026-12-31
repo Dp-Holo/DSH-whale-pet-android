@@ -60,7 +60,7 @@ class MainActivity : AppCompatActivity() {
         const val LINE_TAB_STAGGER_MS = 90L
         const val LINE_TAB_DOCK_DELAY_MS = 1300L
         /** 删除确认：水波扩散/倒放时长、后台倒计时 */
-        const val DELETE_REVEAL_MS = 320L
+        const val DELETE_REVEAL_MS = 500L
         const val DELETE_CONFIRM_TIMEOUT_MS = 10_000L
     }
 
@@ -685,9 +685,12 @@ class MainActivity : AppCompatActivity() {
         // 扩散阶段只显示红色，填满后再淡入文字与按钮
         textView.alpha = 0f
         actions.alpha = 0f
-        layer.visibility = View.VISIBLE
+        // 先 INVISIBLE（参与布局但不绘制），post 中 VISIBLE + 立即 reveal 同帧开始，
+        // 避免出现"整张红卡先闪一帧"再开始扩散。
+        layer.visibility = View.INVISIBLE
         layer.post {
             if (confirmingDeleteItem !== item || !layer.isAttachedToWindow) return@post
+            layer.visibility = View.VISIBLE
             val anim = android.view.ViewAnimationUtils.createCircularReveal(
                 layer, cx.toInt(), cy.toInt(), 0f, maxR
             )

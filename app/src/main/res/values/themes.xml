@@ -34,12 +34,12 @@
     -->
     <!-- 卡片删除确认按钮：透明底 + 1dp 白描边 + 白字 + 8dp 圆角 + 13sp -->
     <style name="Widget.WhalePet.Button.OutlineWhite" parent="Widget.Material3.Button.TonalButton">
-        <item name="android:minHeight">36dp</item>
+        <item name="android:minHeight">28dp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingLeft">16dp</item>
-        <item name="android:paddingRight">16dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
         <item name="android:textSize">13sp</item>
         <item name="backgroundTint">@android:color/transparent</item>
         <item name="android:textColor">@android:color/white</item>
