@@ -64,6 +64,8 @@ class MainActivity : AppCompatActivity() {
         const val DELETE_CONFIRM_TIMEOUT_MS = 10_000L
         /** 编辑时目标卡片对齐到滚动视口顶部的距离（约截图位置：屏幕上部） */
         const val EDIT_CARD_TOP_IN_SCROLL_DP = 44f
+        /** 编辑时上滚动画时长（用户反馈 smoothScrollTo 太快） */
+        const val EDIT_SCROLL_MS = 600L
     }
 
     private lateinit var btnToggle: Button
@@ -110,6 +112,7 @@ class MainActivity : AppCompatActivity() {
     private var editingLineIndex = -1
     private var editingLineItem: View? = null
     private var editOriginalScrollY = 0
+    private var editScrollAnimator: android.animation.ValueAnimator? = null
     private lateinit var linesScroll: android.widget.ScrollView
     private lateinit var tabLineNormal: Button
     private lateinit var tabLineGain: Button
@@ -666,12 +669,16 @@ class MainActivity : AppCompatActivity() {
         editOverlay?.visibility = View.VISIBLE
         updateEditGeometry()
 
-        // 向上滚动到目标卡片对齐屏幕上部（只向上滚）
-        val contentTop = item.top + llLines.top
+        // 向上滚动到目标卡片对齐屏幕上部（用屏幕坐标计算，避免累计偏移误差）
+        val itemLoc = IntArray(2)
+        val svLoc = IntArray(2)
+        item.getLocationOnScreen(itemLoc)
+        linesScroll.getLocationOnScreen(svLoc)
         val desiredPx = EDIT_CARD_TOP_IN_SCROLL_DP * resources.displayMetrics.density
-        val targetScroll = (contentTop - desiredPx).toInt().coerceAtLeast(0)
+        val delta = (itemLoc[1] - svLoc[1]) - desiredPx
+        val targetScroll = (linesScroll.scrollY + delta).toInt().coerceAtLeast(0)
         if (targetScroll > linesScroll.scrollY) {
-            linesScroll.smoothScrollTo(0, targetScroll)
+            animateLinesScroll(targetScroll, EDIT_SCROLL_MS)
         }
 
         // 调出输入法（与滚动/蒙版同帧启动）
@@ -681,6 +688,19 @@ class MainActivity : AppCompatActivity() {
             val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
             imm.showSoftInput(input, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
         }, 120L)
+    }
+
+    /** 编辑态用 ValueAnimator 控制滚动（smoothScrollTo 距离短时太快）。 */
+    private fun animateLinesScroll(targetY: Int, durationMs: Long) {
+        editScrollAnimator?.cancel()
+        val start = linesScroll.scrollY
+        if (start == targetY) return
+        editScrollAnimator = android.animation.ValueAnimator.ofInt(start, targetY).apply {
+            duration = durationMs
+            interpolator = android.view.animation.DecelerateInterpolator()
+            addUpdateListener { linesScroll.scrollTo(0, it.animatedValue as Int) }
+            start()
+        }
     }
 
     /** 更新蒙版洞与编辑框位置（滚动/键盘导致布局变化时调用）。 */
@@ -706,10 +726,13 @@ class MainActivity : AppCompatActivity() {
         val lp = card.layoutParams as android.widget.FrameLayout.LayoutParams
         val cardLeft = itemLoc[0] - overlayLoc[0]
         val cardTop = itemLoc[1] - overlayLoc[1]
-        if (lp.leftMargin != cardLeft || lp.topMargin != cardTop || lp.width != item.width) {
+        if (lp.leftMargin != cardLeft || lp.topMargin != cardTop ||
+            lp.width != item.width || lp.height != item.height
+        ) {
             lp.leftMargin = cardLeft
             lp.topMargin = cardTop
             lp.width = item.width
+            lp.height = item.height
             card.layoutParams = lp
         }
     }
@@ -741,7 +764,7 @@ class MainActivity : AppCompatActivity() {
         }
         // 回到原来的列表位置（保存后列表重建，post 一帧再滚）
         val original = editOriginalScrollY
-        linesScroll.post { linesScroll.smoothScrollTo(0, original) }
+        linesScroll.post { animateLinesScroll(original, EDIT_SCROLL_MS) }
     }
 
     override fun onBackPressed() {
