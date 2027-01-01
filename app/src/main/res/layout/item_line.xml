@@ -100,13 +100,13 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <!-- 确认：左下（与编辑按钮左右对称）；取消：右下（与删除按钮对齐） -->
+                <!-- 取消：左下；确认：右下（与编辑/删除按钮左右对应） -->
                 <Button
                     style="@style/Widget.WhalePet.Button.OutlineWhite"
-                    android:id="@+id/btn_confirm_delete"
+                    android:id="@+id/btn_cancel_delete"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/confirm_ok" />
+                    android:text="@string/cancel" />
 
                 <Space
                     android:layout_width="0dp"
@@ -115,11 +115,11 @@
 
                 <Button
                     style="@style/Widget.WhalePet.Button.OutlineWhite"
-                    android:id="@+id/btn_cancel_delete"
+                    android:id="@+id/btn_confirm_delete"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:text="@string/cancel" />
+                    android:text="@string/confirm_ok" />
             </LinearLayout>
         </FrameLayout>
 

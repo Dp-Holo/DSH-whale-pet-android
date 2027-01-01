@@ -74,6 +74,86 @@
         </ScrollView>
     </FrameLayout>
 
+    <!-- 分类页底部入口：整个页面底部（非卡片末尾），与副标题同字号/颜色，无描边无底色 -->
+    <TextView
+        android:id="@+id/btn_recent_deleted"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="18dp"
+        android:alpha="0.7"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="12dp"
+        android:text="@string/recent_deleted_entry"
+        android:textSize="13sp" />
+
+    <!-- 最近删除页面 -->
+    <FrameLayout
+        android:id="@+id/deleted_panel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/btn_deleted_back"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="start|top"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:background="@null"
+            android:contentDescription="@string/back"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:id="@+id/deleted_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|top"
+            android:layout_marginStart="56dp"
+            android:layout_marginTop="12dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/recent_deleted_title"
+            android:textColor="@color/text_primary"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+
+        <ScrollView
+            android:id="@+id/deleted_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingTop="72dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="240dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:alpha="0.7"
+                    android:text="@string/recent_deleted_hint"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:id="@+id/ll_deleted"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+
     <!-- FAB 上方悬浮分类：上为未选中（白底蓝字+蓝色细描边），选中为蓝底白字 -->
     <LinearLayout
         android:id="@+id/lines_tab_menu"

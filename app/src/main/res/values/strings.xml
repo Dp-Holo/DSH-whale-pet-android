@@ -51,8 +51,14 @@
     <string name="save">保存</string>
     <string name="cancel">取消</string>
     <string name="confirm_delete">删除</string>
-    <string name="delete_line_confirm">是否删除本台词？</string>
+    <string name="delete_line_confirm">是否删除本台词？可前往“最近删除”恢复</string>
     <string name="confirm_ok">确认</string>
+    <string name="back">返回</string>
+    <string name="recent_deleted_title">最近删除</string>
+    <string name="recent_deleted_hint">保留30天内删除的台词</string>
+    <string name="recent_deleted_entry">最近删除</string>
+    <string name="recover_line">恢复</string>
+    <string name="remaining_days">剩余 %1$d 天</string>
 
     <!-- 电池优化白名单 -->
     <string name="battery_whitelist">加入电池优化白名单</string>

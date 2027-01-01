@@ -65,7 +65,9 @@ class MainActivity : AppCompatActivity() {
         /** 编辑时目标卡片对齐到滚动视口顶部的距离（约截图位置：屏幕上部） */
         const val EDIT_CARD_TOP_IN_SCROLL_DP = 44f
         /** 编辑时上滚动画时长（用户反馈 smoothScrollTo 太快） */
-        const val EDIT_SCROLL_MS = 600L
+        const val EDIT_SCROLL_MS = 500L
+        /** 编辑蒙版渐入/渐出时长：与滚动同速（用户要求一致） */
+        const val EDIT_DIM_MS = 500L
     }
 
     private lateinit var btnToggle: Button
@@ -111,6 +113,10 @@ class MainActivity : AppCompatActivity() {
     private var editOriginalScrollY = 0
     private var editScrollAnimator: android.animation.ValueAnimator? = null
     private lateinit var linesScroll: android.widget.ScrollView
+    /** 最近删除页面状态与列表 */
+    private var inDeletedPage = false
+    private lateinit var deletedPanel: View
+    private lateinit var llDeleted: LinearLayout
     private lateinit var tabLineNormal: Button
     private lateinit var tabLineGain: Button
     private lateinit var tabLineLoss: Button
@@ -266,6 +272,10 @@ class MainActivity : AppCompatActivity() {
         // ── 编辑态（卡片内的编辑层 + 全屏灰色蒙版挖洞 + 输入法）────────
         editDim = findViewById(R.id.edit_dim)
         linesScroll = findViewById(R.id.lines_scroll)
+        deletedPanel = findViewById(R.id.deleted_panel)
+        llDeleted = findViewById(R.id.ll_deleted)
+        findViewById<View>(R.id.btn_recent_deleted).setOnClickListener { enterDeletedPage() }
+        findViewById<View>(R.id.btn_deleted_back).setOnClickListener { exitDeletedPage() }
         linesScroll.setOnScrollChangeListener { _, _, _, _, _ ->
             if (editingLineIndex >= 0) updateEditGeometry()
         }
@@ -381,7 +391,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.page_settings).visibility = if (index == 3) View.VISIBLE else View.GONE
         currentPage = index
         updateMenuSelection(index)
+        if (index == LINE_PAGE_INDEX && inDeletedPage) exitDeletedPage()
         if (index != LINE_PAGE_INDEX) {
+            if (inDeletedPage) exitDeletedPage()
             resetDeleteConfirmState()
             cancelLineDockTimer()
             lineTabsDocked = false
@@ -657,15 +669,15 @@ class MainActivity : AppCompatActivity() {
 
         input.setText(lines[index])
         input.setSelection(input.text.length)
-        // 卡片内的编辑层（与卡片同尺寸，由 MaterialCardView 圆角自动裁剪 → 完美贴合）
-        item.findViewById<View>(R.id.edit_layer).visibility = View.VISIBLE
+        // 编辑层先隐藏：滚动完成后再显示（用户要求：滚动结束后编辑层+键盘才出现）
+        item.findViewById<View>(R.id.edit_layer).visibility = View.GONE
 
-        // 灰色蒙版像抽屉一样逐渐覆盖（alpha 0→1）；洞=卡片位置
+        // 灰色蒙版渐入：与滚动同速（EDIT_DIM_MS）
         editDim?.let { dim ->
             dim.animate().cancel()
             dim.alpha = 0f
             dim.visibility = View.VISIBLE
-            dim.animate().alpha(1f).setDuration(250L).start()
+            dim.animate().alpha(1f).setDuration(EDIT_DIM_MS).start()
         }
         updateEditGeometry()
 
@@ -677,28 +689,42 @@ class MainActivity : AppCompatActivity() {
         val desiredPx = EDIT_CARD_TOP_IN_SCROLL_DP * resources.displayMetrics.density
         val delta = (itemLoc[1] - svLoc[1]) - desiredPx
         val targetScroll = (linesScroll.scrollY + delta).toInt().coerceAtLeast(0)
-        if (targetScroll > linesScroll.scrollY) {
-            animateLinesScroll(targetScroll, EDIT_SCROLL_MS)
+        // 滚动结束后：显示编辑层 + 弹出键盘
+        val revealEditor = {
+            if (editingLineIndex == index) {
+                item.findViewById<View>(R.id.edit_layer).visibility = View.VISIBLE
+                input.postDelayed({
+                    if (editingLineIndex != index) return@postDelayed
+                    input.requestFocus()
+                    val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+                    imm.showSoftInput(input, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+                }, 80L)
+            }
         }
-
-        // 调出输入法（与滚动/蒙版同帧启动）
-        input.postDelayed({
-            if (editingLineIndex != index) return@postDelayed
-            input.requestFocus()
-            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
-            imm.showSoftInput(input, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
-        }, 120L)
+        if (targetScroll > linesScroll.scrollY) {
+            animateLinesScroll(targetScroll, EDIT_SCROLL_MS, revealEditor)
+        } else {
+            revealEditor()
+        }
     }
 
-    /** 编辑态用 ValueAnimator 控制滚动（smoothScrollTo 距离短时太快）。 */
-    private fun animateLinesScroll(targetY: Int, durationMs: Long) {
+    /** 编辑态用 ValueAnimator 控制滚动（smoothScrollTo 距离短时太快）；onEnd 在滚动结束时回调。 */
+    private fun animateLinesScroll(targetY: Int, durationMs: Long, onEnd: (() -> Unit)? = null) {
         editScrollAnimator?.cancel()
         val start = linesScroll.scrollY
-        if (start == targetY) return
+        if (start == targetY) {
+            onEnd?.invoke()
+            return
+        }
         editScrollAnimator = android.animation.ValueAnimator.ofInt(start, targetY).apply {
             duration = durationMs
             interpolator = android.view.animation.DecelerateInterpolator()
             addUpdateListener { linesScroll.scrollTo(0, it.animatedValue as Int) }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    onEnd?.invoke()
+                }
+            })
             start()
         }
     }
@@ -719,7 +745,7 @@ class MainActivity : AppCompatActivity() {
         dim.setHole(left, top, left + item.width, top + item.height, radius)
     }
 
-    /** 结束编辑：保存/取消，隐藏蒙版，收回键盘，滚动回编辑前的列表位置。 */
+    /** 结束编辑：先隐去编辑层与键盘，之后回滚 + 蒙版渐出（同速 500ms）。 */
     private fun finishLineEdit(save: Boolean) {
         if (editingLineIndex < 0) return
         val index = editingLineIndex
@@ -727,22 +753,10 @@ class MainActivity : AppCompatActivity() {
         val input = item?.findViewById<EditText>(R.id.edit_line_input)
         val text = input?.text?.toString()?.trim() ?: ""
 
-        // 先退出编辑态：隐藏卡片内编辑层
+        // 1) 先隐去编辑层与键盘
         editingLineIndex = -1
         editingLineItem = null
         item?.findViewById<View>(R.id.edit_layer)?.visibility = View.GONE
-        editDim?.let { dim ->
-            dim.animate().cancel()
-            if (dim.visibility == View.VISIBLE && dim.alpha > 0f) {
-                dim.animate().alpha(0f).setDuration(250L).withEndAction {
-                    dim.visibility = View.GONE
-                    dim.clearHole()
-                }.start()
-            } else {
-                dim.visibility = View.GONE
-                dim.clearHole()
-            }
-        }
         input?.clearFocus()
         (getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
             .hideSoftInputFromWindow(input?.windowToken, 0)
@@ -755,14 +769,32 @@ class MainActivity : AppCompatActivity() {
                 persistLines()   // 会 renderLines 重建列表
             }
         }
-        // 回到原来的列表位置（保存后列表重建，post 一帧再滚）
+        // 2) 之后：回滚 + 蒙版渐出（同速，同时进行）
         val original = editOriginalScrollY
-        linesScroll.post { animateLinesScroll(original, EDIT_SCROLL_MS) }
+        linesScroll.postDelayed({
+            animateLinesScroll(original, EDIT_SCROLL_MS)
+            editDim?.let { dim ->
+                dim.animate().cancel()
+                if (dim.visibility == View.VISIBLE && dim.alpha > 0f) {
+                    dim.animate().alpha(0f).setDuration(EDIT_DIM_MS).withEndAction {
+                        dim.visibility = View.GONE
+                        dim.clearHole()
+                    }.start()
+                } else {
+                    dim.visibility = View.GONE
+                    dim.clearHole()
+                }
+            }
+        }, 80L)
     }
 
     override fun onBackPressed() {
         if (editingLineIndex >= 0) {
             finishLineEdit(save = false)
+            return
+        }
+        if (inDeletedPage) {
+            exitDeletedPage()
             return
         }
         @Suppress("DEPRECATION")
@@ -907,9 +939,75 @@ class MainActivity : AppCompatActivity() {
         confirmingDeleteIndex = -1
         confirmingDeleteItem = null
         if (index in lines.indices) {
+            // 删除前记入「最近删除」（保留 30 天，可恢复回原分类）
+            DeletedLines.add(this, lines[index], lineType)
             lines.removeAt(index)
             persistLines()
         }
+    }
+
+    // ── 最近删除页面 ─────────────────────────────────────
+
+    /** 进入最近删除页：隐藏分类页内容/二级菜单，显示删除记录，并停止 FAB 贴边。 */
+    private fun enterDeletedPage() {
+        if (inDeletedPage) return
+        resetDeleteConfirmState()
+        inDeletedPage = true
+        cancelLineDockTimer()
+        lineTabsDocked = false
+        pendingLineTabsEnter = false
+        fabMenu.animate().cancel()
+        fabMenu.translationX = 0f
+        fabMenu.alpha = 1f
+        findViewById<View>(R.id.lines_title).visibility = View.GONE
+        findViewById<View>(R.id.lines_list_panel).visibility = View.GONE
+        findViewById<View>(R.id.lines_tab_menu).visibility = View.GONE
+        findViewById<View>(R.id.btn_recent_deleted).visibility = View.GONE
+        deletedPanel.visibility = View.VISIBLE
+        renderDeletedList()
+    }
+
+    /** 退出最近删除页：恢复分类页 UI；之后按 1.3s 规则贴边。 */
+    private fun exitDeletedPage() {
+        if (!inDeletedPage) return
+        inDeletedPage = false
+        deletedPanel.visibility = View.GONE
+        findViewById<View>(R.id.lines_title).visibility = View.VISIBLE
+        findViewById<View>(R.id.lines_list_panel).visibility = View.VISIBLE
+        findViewById<View>(R.id.lines_tab_menu).visibility = View.VISIBLE
+        findViewById<View>(R.id.btn_recent_deleted).visibility = View.VISIBLE
+        scheduleLineDockIfNeeded()
+    }
+
+    /** 渲染最近删除列表（最新在前）。 */
+    private fun renderDeletedList() {
+        llDeleted.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+        val items = DeletedLines.load(this)
+        items.forEach { item ->
+            val card = inflater.inflate(R.layout.item_deleted, llDeleted, false)
+            card.findViewById<TextView>(R.id.deleted_text).text = item.text
+            card.findViewById<TextView>(R.id.deleted_remaining).text =
+                getString(R.string.remaining_days, DeletedLines.remainingDays(item))
+            card.findViewById<View>(R.id.btn_recover_deleted).setOnClickListener {
+                recoverDeleted(item)
+            }
+            llDeleted.addView(card)
+        }
+    }
+
+    /** 恢复：从最近删除移除，放回原分类（并刷新当前分类缓存/列表）。 */
+    private fun recoverDeleted(item: DeletedLine) {
+        DeletedLines.remove(this, item)
+        val target = WhaleLines.load(this, item.type).toMutableList()
+        if (!target.contains(item.text)) target.add(item.text)
+        WhaleLines.save(this, item.type, target)
+        if (item.type == lineType) {
+            lines.clear()
+            lines.addAll(WhaleLines.load(this, lineType))
+            renderLines()
+        }
+        renderDeletedList()
     }
 
     /** 添加（index=null）或编辑（index=条目标号）台词。 */
