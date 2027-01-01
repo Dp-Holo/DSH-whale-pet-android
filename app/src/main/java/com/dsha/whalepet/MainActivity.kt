@@ -106,9 +106,6 @@ class MainActivity : AppCompatActivity() {
     private var confirmingDeleteMaxR = 0f
     /** 编辑态：蒙版 + 卡片样式编辑框 + 滚动位置记录 */
     private var editDim: EditDimView? = null
-    private var editOverlay: View? = null
-    private var editCardView: View? = null
-    private var editInput: EditText? = null
     private var editingLineIndex = -1
     private var editingLineItem: View? = null
     private var editOriginalScrollY = 0
@@ -266,14 +263,9 @@ class MainActivity : AppCompatActivity() {
             switchLineType(WhaleLines.Type.LOSS)
             onLineTabClicked()
         }
-        // ── 编辑态（灰色蒙版 + 卡片样式编辑框 + 输入法）────────
+        // ── 编辑态（卡片内的编辑层 + 全屏灰色蒙版挖洞 + 输入法）────────
         editDim = findViewById(R.id.edit_dim)
-        editOverlay = findViewById(R.id.edit_overlay)
-        editCardView = findViewById(R.id.edit_card)
-        editInput = findViewById(R.id.edit_line_input)
         linesScroll = findViewById(R.id.lines_scroll)
-        findViewById<View>(R.id.btn_edit_cancel).setOnClickListener { finishLineEdit(save = false) }
-        findViewById<View>(R.id.btn_edit_save).setOnClickListener { finishLineEdit(save = true) }
         linesScroll.setOnScrollChangeListener { _, _, _, _, _ ->
             if (editingLineIndex >= 0) updateEditGeometry()
         }
@@ -658,21 +650,23 @@ class MainActivity : AppCompatActivity() {
     private fun startLineEdit(index: Int, item: View) {
         if (index !in lines.indices) return
         resetDeleteConfirmState()
-        val input = editInput ?: return
+        val input = item.findViewById<EditText>(R.id.edit_line_input)
         editingLineIndex = index
         editingLineItem = item
         editOriginalScrollY = linesScroll.scrollY
 
         input.setText(lines[index])
         input.setSelection(input.text.length)
-        // 灰色蒙版像抽屉一样逐渐覆盖（alpha 0→1）
+        // 卡片内的编辑层（与卡片同尺寸，由 MaterialCardView 圆角自动裁剪 → 完美贴合）
+        item.findViewById<View>(R.id.edit_layer).visibility = View.VISIBLE
+
+        // 灰色蒙版像抽屉一样逐渐覆盖（alpha 0→1）；洞=卡片位置
         editDim?.let { dim ->
             dim.animate().cancel()
             dim.alpha = 0f
             dim.visibility = View.VISIBLE
             dim.animate().alpha(1f).setDuration(250L).start()
         }
-        editOverlay?.visibility = View.VISIBLE
         updateEditGeometry()
 
         // 向上滚动到目标卡片对齐屏幕上部（用屏幕坐标计算，避免累计偏移误差）
@@ -713,51 +707,30 @@ class MainActivity : AppCompatActivity() {
     private fun updateEditGeometry() {
         val item = editingLineItem ?: return
         val dim = editDim ?: return
-        val overlay = editOverlay ?: return
-        val card = editCardView ?: return
         if (editingLineIndex < 0 || !item.isAttachedToWindow) return
         val itemLoc = IntArray(2)
         val dimLoc = IntArray(2)
-        val overlayLoc = IntArray(2)
         item.getLocationOnScreen(itemLoc)
         dim.getLocationOnScreen(dimLoc)
-        overlay.getLocationOnScreen(overlayLoc)
 
         val radius = 8f * resources.displayMetrics.density
         val left = (itemLoc[0] - dimLoc[0]).toFloat()
         val top = (itemLoc[1] - dimLoc[1]).toFloat()
         dim.setHole(left, top, left + item.width, top + item.height, radius)
-
-        // 编辑框覆盖在卡片位置：宽=卡片宽；高 = max(卡片高, 内容高)——不短于卡片且按钮不被挤出
-        val lp = card.layoutParams as android.widget.FrameLayout.LayoutParams
-        val cardLeft = itemLoc[0] - overlayLoc[0]
-        val cardTop = itemLoc[1] - overlayLoc[1]
-        val widthSpec = View.MeasureSpec.makeMeasureSpec(item.width, View.MeasureSpec.EXACTLY)
-        val heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        card.measure(widthSpec, heightSpec)
-        val desiredHeight = maxOf(item.height, card.measuredHeight)
-        if (lp.leftMargin != cardLeft || lp.topMargin != cardTop ||
-            lp.width != item.width || lp.height != desiredHeight
-        ) {
-            lp.leftMargin = cardLeft
-            lp.topMargin = cardTop
-            lp.width = item.width
-            lp.height = desiredHeight
-            card.layoutParams = lp
-        }
     }
 
     /** 结束编辑：保存/取消，隐藏蒙版，收回键盘，滚动回编辑前的列表位置。 */
     private fun finishLineEdit(save: Boolean) {
         if (editingLineIndex < 0) return
         val index = editingLineIndex
-        val input = editInput
+        val item = editingLineItem
+        val input = item?.findViewById<EditText>(R.id.edit_line_input)
         val text = input?.text?.toString()?.trim() ?: ""
 
-        // 先退出编辑态
+        // 先退出编辑态：隐藏卡片内编辑层
         editingLineIndex = -1
         editingLineItem = null
-        editOverlay?.visibility = View.GONE
+        item?.findViewById<View>(R.id.edit_layer)?.visibility = View.GONE
         editDim?.let { dim ->
             dim.animate().cancel()
             if (dim.visibility == View.VISIBLE && dim.alpha > 0f) {
@@ -806,6 +779,8 @@ class MainActivity : AppCompatActivity() {
             item.findViewById<TextView>(R.id.line_text).text = text
             item.findViewById<View>(R.id.btn_edit_line).setOnClickListener { startLineEdit(index, item) }
             item.findViewById<View>(R.id.btn_del_line).setOnClickListener { startDeleteConfirm(index, item) }
+            item.findViewById<View>(R.id.btn_edit_cancel).setOnClickListener { finishLineEdit(save = false) }
+            item.findViewById<View>(R.id.btn_edit_save).setOnClickListener { finishLineEdit(save = true) }
             llLines.addView(item)
         }
     }

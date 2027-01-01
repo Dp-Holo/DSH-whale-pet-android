@@ -122,5 +122,61 @@
                     android:text="@string/cancel" />
             </LinearLayout>
         </FrameLayout>
+
+        <!-- 编辑层：卡片内（与删除确认同样思路，天然贴合卡片；由代码显示/隐藏） -->
+        <LinearLayout
+            android:id="@+id/edit_layer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/surface_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical"
+            android:padding="8dp"
+            android:visibility="gone">
+
+            <EditText
+                android:id="@+id/edit_line_input"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:hint="@string/edit_line_hint"
+                android:inputType="textMultiLine"
+                android:maxLength="200"
+                android:minHeight="0dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <!-- 取消（左） / 保存（右）：与编辑/删除按钮左右对应 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="60dp"
+                android:layout_marginEnd="60dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    style="@style/Widget.WhalePet.Button.TextBlue"
+                    android:id="@+id/btn_edit_cancel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/cancel" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    style="@style/Widget.WhalePet.Button.TextBlue"
+                    android:id="@+id/btn_edit_save"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/save" />
+            </LinearLayout>
+        </LinearLayout>
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>
