@@ -765,7 +765,10 @@ class MainActivity : AppCompatActivity() {
                 toast(R.string.line_empty_warn)
             } else if (index in lines.indices) {
                 lines[index] = text
-                persistLines()   // 会 renderLines 重建列表
+                // 注意：保存时不重建列表（不要 renderLines），否则当前 item 被移除，
+                // 蒙版洞就不再跟随回滚；只更新内存/本地数据与该卡片文字。
+                WhaleLines.save(this, lineType, lines)
+                item?.findViewById<TextView>(R.id.line_text)?.text = text
             }
         }
         // 2) 之后：回滚 + 蒙版渐出（同速，同时进行）
@@ -818,6 +821,7 @@ class MainActivity : AppCompatActivity() {
             val doubleTapDetector = android.view.GestureDetector(
                 this,
                 object : android.view.GestureDetector.SimpleOnGestureListener() {
+                    override fun onDown(e: android.view.MotionEvent): Boolean = true
                     override fun onDoubleTap(e: android.view.MotionEvent): Boolean {
                         if (editingLineIndex < 0 && editingLineItem == null) {
                             startLineEdit(index, item)
@@ -826,10 +830,11 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             )
-            lineText.setOnTouchListener { v, ev ->
+            // 必须返回 true 消费按下事件：否则 ScrollView 会接管触摸，GestureDetector 收不到双击；
+            // 手指移动超过阈值时 ScrollView 仍会拦截并滚动，不受影响。
+            lineText.setOnTouchListener { _, ev ->
                 doubleTapDetector.onTouchEvent(ev)
-                v.performClick()
-                false
+                true
             }
             item.findViewById<View>(R.id.btn_edit_line).setOnClickListener { startLineEdit(index, item) }
             item.findViewById<View>(R.id.btn_del_line).setOnClickListener { startDeleteConfirm(index, item) }
