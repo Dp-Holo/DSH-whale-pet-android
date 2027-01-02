@@ -48,6 +48,9 @@ class SwipeCardLayout @JvmOverloads constructor(
                 downY = ev.y
                 dragging = false
                 tracking = canSwipe()
+                // 手指在卡片上按下时先禁止外层 ScrollView 拦截，等方向明确：
+                // 横向 → 一直锁住；纵向 → 立即释放，让列表正常滚动。
+                if (tracking) parent?.requestDisallowInterceptTouchEvent(true)
             }
             MotionEvent.ACTION_MOVE -> {
                 if (!tracking) return false
@@ -56,9 +59,10 @@ class SwipeCardLayout @JvmOverloads constructor(
                 val adx = abs(dx)
                 val ady = abs(dy)
                 if (!dragging) {
-                    // 纵向优先：交给 ScrollView
+                    // 纵向优先：释放锁定并交给 ScrollView
                     if (ady > adx && ady > touchSlop) {
                         tracking = false
+                        parent?.requestDisallowInterceptTouchEvent(false)
                         return false
                     }
                     // 横向占优且超过 touchSlop：拦截并开始跟手
@@ -68,7 +72,10 @@ class SwipeCardLayout @JvmOverloads constructor(
                     }
                 }
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> tracking = false
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                tracking = false
+                parent?.requestDisallowInterceptTouchEvent(false)
+            }
         }
         return false
     }
@@ -85,11 +92,13 @@ class SwipeCardLayout @JvmOverloads constructor(
             MotionEvent.ACTION_UP -> {
                 val dx = event.x - downX
                 dragging = false
+                parent?.requestDisallowInterceptTouchEvent(false)
                 finishSwipe(dx)
                 return true
             }
             MotionEvent.ACTION_CANCEL -> {
                 dragging = false
+                parent?.requestDisallowInterceptTouchEvent(false)
                 springBack()
                 return true
             }
