@@ -26,6 +26,10 @@
                 android:id="@+id/line_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="true"
+                android:letterSpacing="0"
+                android:lineSpacingExtra="0dp"
+                android:lineSpacingMultiplier="1"
                 android:textSize="13sp"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -142,10 +146,16 @@
                 android:layout_weight="1"
                 android:background="@null"
                 android:hint="@string/edit_line_hint"
+                android:includeFontPadding="true"
                 android:inputType="textMultiLine"
+                android:letterSpacing="0"
+                android:lineSpacingExtra="0dp"
+                android:lineSpacingMultiplier="1"
                 android:maxLength="200"
                 android:minHeight="0dp"
+                android:paddingStart="0dp"
                 android:paddingTop="0dp"
+                android:paddingEnd="0dp"
                 android:paddingBottom="0dp"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="13sp" />

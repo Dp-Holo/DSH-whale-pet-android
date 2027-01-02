@@ -14,6 +14,12 @@
 避免特殊预览包污染正常的 1.1.x 序列。
 
 
+## 1.1.150
+
+- 编辑状态与普通卡片文字疏密不一致：EditText 的默认字距/行距/字体 padding 与 TextView 不同；
+  现在两边都显式统一为 `letterSpacing=0`、`lineSpacingMultiplier=1`、`lineSpacingExtra=0`、`includeFontPadding=true`；
+- 输入框左右内边距归零，避免水平缩进差异。
+
 ## 1.1.149
 
 编辑状态输入文字颜色改为与正常台词卡片一致（`?attr/colorOnSurfaceVariant`），此前为更深的 text_primary，对比下显得文字有差别。
