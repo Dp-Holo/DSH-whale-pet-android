@@ -44,8 +44,9 @@ class SwipeCardLayout @JvmOverloads constructor(
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                downX = ev.x
-                downY = ev.y
+                // 用屏幕 raw 坐标：卡片（父视图）在移动，局部坐标会跟着变，产生反馈抖动
+                downX = ev.rawX
+                downY = ev.rawY
                 dragging = false
                 tracking = canSwipe()
                 // 手指在卡片上按下时先禁止外层 ScrollView 拦截，等方向明确：
@@ -54,8 +55,8 @@ class SwipeCardLayout @JvmOverloads constructor(
             }
             MotionEvent.ACTION_MOVE -> {
                 if (!tracking) return false
-                val dx = ev.x - downX
-                val dy = ev.y - downY
+                val dx = ev.rawX - downX
+                val dy = ev.rawY - downY
                 val adx = abs(dx)
                 val ady = abs(dy)
                 if (!dragging) {
@@ -84,13 +85,13 @@ class SwipeCardLayout @JvmOverloads constructor(
         if (!dragging) return super.onTouchEvent(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_MOVE -> {
-                val dx = event.x - downX
+                val dx = event.rawX - downX
                 val max = maxTranslationDp * density
                 card?.translationX = dx.coerceIn(-max, max)
                 return true
             }
             MotionEvent.ACTION_UP -> {
-                val dx = event.x - downX
+                val dx = event.rawX - downX
                 dragging = false
                 parent?.requestDisallowInterceptTouchEvent(false)
                 finishSwipe(dx)
