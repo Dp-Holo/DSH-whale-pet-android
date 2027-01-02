@@ -16,24 +16,23 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- 文字区：占满卡片内部高度（黄框变大）；图标组叠在右下（红框变小），不额外占一行 -->
-        <FrameLayout
+        <!-- 文字区占满剩余高度（不居中，顶部左对齐）；图标仍独占一行（32dp，按钮不缩小） -->
+        <LinearLayout
             android:id="@+id/line_content"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="80dp"
+            android:layout_height="80dp"
+            android:orientation="vertical"
             android:paddingStart="12dp"
-            android:paddingTop="12dp"
+            android:paddingTop="8dp"
             android:paddingEnd="12dp"
-            android:paddingBottom="12dp">
+            android:paddingBottom="8dp">
 
             <TextView
                 android:id="@+id/line_text"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:layout_marginEnd="150dp"
-                android:gravity="center_vertical"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="top|start"
                 android:includeFontPadding="true"
                 android:letterSpacing="0"
                 android:lineSpacingExtra="0dp"
@@ -41,13 +40,12 @@
                 android:textSize="13sp"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- 图标组：右下角，叠在文字区右侧（不额外占一行高度，按钮仍 32dp） -->
+            <!-- 图标行：仍独占一行（高 32dp），向右让 56dp 避开菜单 -->
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="bottom|end"
                 android:layout_marginEnd="56dp"
-                android:gravity="center_vertical"
+                android:gravity="end|center_vertical"
                 android:orientation="horizontal">
 
                 <ImageButton
@@ -79,7 +77,7 @@
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_delete_line" />
             </LinearLayout>
-        </FrameLayout>
+        </LinearLayout>
 
         <!-- 删除确认层：红色水波覆盖（扩散/倒放由代码驱动，默认隐藏） -->
         <FrameLayout
