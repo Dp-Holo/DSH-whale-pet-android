@@ -181,6 +181,19 @@
                     android:layout_height="1dp"
                     android:layout_weight="1" />
 
+                <!-- 中间短竖线 -->
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="14dp"
+                    android:layout_gravity="center_vertical"
+                    android:alpha="0.5"
+                    android:background="@color/text_hint" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
                 <Button
                     style="@style/Widget.WhalePet.Button.TextGray"
                     android:id="@+id/btn_edit_save"

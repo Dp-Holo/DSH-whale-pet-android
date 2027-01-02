@@ -95,32 +95,6 @@
         android:layout_height="match_parent"
         android:visibility="gone">
 
-        <ImageButton
-            android:id="@+id/btn_deleted_back"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_gravity="start|top"
-            android:layout_marginStart="8dp"
-            android:layout_marginTop="8dp"
-            android:background="@null"
-            android:contentDescription="@string/back"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_back" />
-
-        <TextView
-            android:id="@+id/deleted_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="start|top"
-            android:layout_marginStart="56dp"
-            android:layout_marginTop="12dp"
-            android:fontFamily="sans-serif-medium"
-            android:text="@string/recent_deleted_title"
-            android:textColor="@color/text_primary"
-            android:textSize="21sp"
-            android:textStyle="bold" />
-
         <ScrollView
             android:id="@+id/deleted_scroll"
             android:layout_width="match_parent"
@@ -152,6 +126,33 @@
                     android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
+
+        <ImageButton
+            android:id="@+id/btn_deleted_back"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="start|top"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:background="@null"
+            android:contentDescription="@string/back"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:id="@+id/deleted_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|top"
+            android:layout_marginStart="56dp"
+            android:layout_marginTop="12dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/recent_deleted_title"
+            android:textColor="@color/text_primary"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+
     </FrameLayout>
 
     <!-- FAB 上方悬浮分类：上为未选中（白底蓝字+蓝色细描边），选中为蓝底白字 -->
