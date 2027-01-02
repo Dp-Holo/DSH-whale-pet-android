@@ -147,7 +147,7 @@
                 android:minHeight="0dp"
                 android:paddingTop="0dp"
                 android:paddingBottom="0dp"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="13sp" />
 
             <!-- 取消（左） / 保存（右）：与编辑/删除按钮左右对应 -->
