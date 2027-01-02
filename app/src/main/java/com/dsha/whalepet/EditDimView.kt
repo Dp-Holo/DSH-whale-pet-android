@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Path
 import android.graphics.RectF
 import android.util.AttributeSet
+import android.view.MotionEvent
 import android.view.View
 
 /**
@@ -36,6 +37,15 @@ class EditDimView @JvmOverloads constructor(
     fun clearHole() {
         hasHole = false
         invalidate()
+    }
+
+    /**
+     * 洞内触摸穿透给下层（卡片内的编辑层、取消/保存按钮需要可点）；
+     * 洞外消费触摸，阻止点到其它内容。
+     */
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (hasHole && holeRect.contains(event.x, event.y)) return false
+        return true
     }
 
     override fun onDraw(canvas: Canvas) {

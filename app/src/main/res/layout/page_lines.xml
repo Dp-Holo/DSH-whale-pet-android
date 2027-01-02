@@ -70,23 +70,23 @@
                     android:text="@string/add_line_hint"
                     android:textSize="13sp"
                     app:cornerRadius="8dp" />
+
+                <!-- 最近删除入口：页面内容底部（随列表滚动，不固定） -->
+                <TextView
+                    android:id="@+id/btn_recent_deleted"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="16dp"
+                    android:alpha="0.7"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="12dp"
+                    android:text="@string/recent_deleted_entry"
+                    android:textSize="13sp" />
             </LinearLayout>
         </ScrollView>
     </FrameLayout>
-
-    <!-- 分类页底部入口：整个页面底部（非卡片末尾），与副标题同字号/颜色，无描边无底色 -->
-    <TextView
-        android:id="@+id/btn_recent_deleted"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="18dp"
-        android:alpha="0.7"
-        android:clickable="true"
-        android:focusable="true"
-        android:padding="12dp"
-        android:text="@string/recent_deleted_entry"
-        android:textSize="13sp" />
 
     <!-- 最近删除页面 -->
     <FrameLayout

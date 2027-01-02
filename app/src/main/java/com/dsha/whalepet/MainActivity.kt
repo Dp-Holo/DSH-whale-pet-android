@@ -277,10 +277,10 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btn_recent_deleted).setOnClickListener { enterDeletedPage() }
         findViewById<View>(R.id.btn_deleted_back).setOnClickListener { exitDeletedPage() }
         linesScroll.setOnScrollChangeListener { _, _, _, _, _ ->
-            if (editingLineIndex >= 0) updateEditGeometry()
+            if (editingLineItem != null) updateEditGeometry()
         }
         rootLayout.viewTreeObserver.addOnGlobalLayoutListener {
-            if (editingLineIndex >= 0) updateEditGeometry()
+            if (editingLineItem != null) updateEditGeometry()
         }
 
         // 外层容器多出的 2dp padding 也可点：转发到按钮
@@ -733,7 +733,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateEditGeometry() {
         val item = editingLineItem ?: return
         val dim = editDim ?: return
-        if (editingLineIndex < 0 || !item.isAttachedToWindow) return
+        if (!item.isAttachedToWindow) return
         val itemLoc = IntArray(2)
         val dimLoc = IntArray(2)
         item.getLocationOnScreen(itemLoc)
@@ -753,9 +753,8 @@ class MainActivity : AppCompatActivity() {
         val input = item?.findViewById<EditText>(R.id.edit_line_input)
         val text = input?.text?.toString()?.trim() ?: ""
 
-        // 1) 先隐去编辑层与键盘
+        // 1) 先隐去编辑层与键盘（editingLineItem 先保留：回滚/渐隐期间让蒙版洞继续跟随卡片）
         editingLineIndex = -1
-        editingLineItem = null
         item?.findViewById<View>(R.id.edit_layer)?.visibility = View.GONE
         input?.clearFocus()
         (getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
@@ -777,12 +776,17 @@ class MainActivity : AppCompatActivity() {
                 dim.animate().cancel()
                 if (dim.visibility == View.VISIBLE && dim.alpha > 0f) {
                     dim.animate().alpha(0f).setDuration(EDIT_DIM_MS).withEndAction {
-                        dim.visibility = View.GONE
-                        dim.clearHole()
+                        // 若期间已开始新的编辑，不清理新状态
+                        if (editingLineItem === item || editingLineItem == null) {
+                            dim.visibility = View.GONE
+                            dim.clearHole()
+                            if (editingLineItem === item) editingLineItem = null
+                        }
                     }.start()
                 } else {
                     dim.visibility = View.GONE
                     dim.clearHole()
+                    if (editingLineItem === item) editingLineItem = null
                 }
             }
         }, 80L)
@@ -808,7 +812,25 @@ class MainActivity : AppCompatActivity() {
         val inflater = LayoutInflater.from(this)
         lines.forEachIndexed { index, text ->
             val item = inflater.inflate(R.layout.item_line, llLines, false)
-            item.findViewById<TextView>(R.id.line_text).text = text
+            val lineText = item.findViewById<TextView>(R.id.line_text)
+            lineText.text = text
+            // 双击台词文字也可进入编辑（单击/滚动不受影响：OnTouch 返回 false）
+            val doubleTapDetector = android.view.GestureDetector(
+                this,
+                object : android.view.GestureDetector.SimpleOnGestureListener() {
+                    override fun onDoubleTap(e: android.view.MotionEvent?): Boolean {
+                        if (editingLineIndex < 0 && editingLineItem == null) {
+                            startLineEdit(index, item)
+                        }
+                        return true
+                    }
+                }
+            )
+            lineText.setOnTouchListener { v, ev ->
+                doubleTapDetector.onTouchEvent(ev)
+                v.performClick()
+                false
+            }
             item.findViewById<View>(R.id.btn_edit_line).setOnClickListener { startLineEdit(index, item) }
             item.findViewById<View>(R.id.btn_del_line).setOnClickListener { startDeleteConfirm(index, item) }
             item.findViewById<View>(R.id.btn_edit_cancel).setOnClickListener { finishLineEdit(save = false) }
