@@ -65,9 +65,9 @@ class MainActivity : AppCompatActivity() {
         /** 编辑时目标卡片对齐到滚动视口顶部的距离（约截图位置：屏幕上部） */
         const val EDIT_CARD_TOP_IN_SCROLL_DP = 44f
         /** 编辑时上滚动画时长（用户反馈 smoothScrollTo 太快） */
-        const val EDIT_SCROLL_MS = 500L
+        const val EDIT_SCROLL_MS = 400L
         /** 编辑蒙版渐入/渐出时长：与滚动同速（用户要求一致） */
-        const val EDIT_DIM_MS = 500L
+        const val EDIT_DIM_MS = 400L
     }
 
     private lateinit var btnToggle: Button
@@ -792,7 +792,7 @@ class MainActivity : AppCompatActivity() {
                     if (editingLineItem === item) editingLineItem = null
                 }
             }
-        }, 80L)
+        }, 60L)
     }
 
     override fun onBackPressed() {

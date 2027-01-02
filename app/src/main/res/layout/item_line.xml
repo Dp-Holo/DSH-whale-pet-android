@@ -140,6 +140,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
+                android:background="@null"
                 android:hint="@string/edit_line_hint"
                 android:inputType="textMultiLine"
                 android:maxLength="200"
@@ -159,7 +160,7 @@
                 android:orientation="horizontal">
 
                 <Button
-                    style="@style/Widget.WhalePet.Button.TextBlue"
+                    style="@style/Widget.WhalePet.Button.TextGray"
                     android:id="@+id/btn_edit_cancel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -171,7 +172,7 @@
                     android:layout_weight="1" />
 
                 <Button
-                    style="@style/Widget.WhalePet.Button.TextBlue"
+                    style="@style/Widget.WhalePet.Button.TextGray"
                     android:id="@+id/btn_edit_save"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
