@@ -12,7 +12,8 @@
     app:strokeColor="@color/outline_soft"
     app:strokeWidth="1dp">
 
-    <FrameLayout
+    <com.dsha.whalepet.SwipeCardLayout
+        android:id="@+id/card_swipe_root"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
@@ -41,13 +42,22 @@
                 android:textSize="13sp"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- 下半：按钮操作区 40%（32dp）；图标行独占，向右让 56dp 避开菜单 -->
+            <!-- 下半：按钮操作区 40%（32dp）；编辑左下（右滑）· 删除右下（左滑），避让菜单 56dp -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="32dp"
                 android:layout_marginEnd="56dp"
-                android:gravity="end|center_vertical"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
+
+                <!-- 右滑编辑：→ 指向编辑图标 -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:alpha="0.45"
+                    android:text="@string/arrow_right"
+                    android:textSize="13sp" />
 
                 <ImageButton
                     android:id="@+id/btn_edit_line"
@@ -59,14 +69,10 @@
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_edit_line" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginEnd="8dp"
-                    android:alpha="0.45"
-                    android:text="/"
-                    android:textSize="13sp" />
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
 
                 <ImageButton
                     android:id="@+id/btn_del_line"
@@ -77,138 +83,16 @@
                     android:padding="6dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_delete_line" />
+
+                <!-- 左滑删除：← 指向删除图标 -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:alpha="0.45"
+                    android:text="@string/arrow_left"
+                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
-
-        <!-- 删除确认层：红色水波覆盖（扩散/倒放由代码驱动，默认隐藏） -->
-        <FrameLayout
-            android:id="@+id/confirm_layer"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/delete_red"
-            android:clickable="true"
-            android:focusable="true"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/confirm_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top|center_horizontal"
-                android:layout_marginTop="12dp"
-                android:text="@string/delete_line_confirm"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/confirm_actions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom"
-                android:layout_marginStart="68dp"
-                android:layout_marginEnd="68dp"
-                android:layout_marginBottom="8dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <!-- 取消：左下；确认：右下（与编辑/删除按钮左右对应） -->
-                <Button
-                    style="@style/Widget.WhalePet.Button.OutlineWhite"
-                    android:id="@+id/btn_cancel_delete"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/cancel" />
-
-                <Space
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
-
-                <Button
-                    style="@style/Widget.WhalePet.Button.OutlineWhite"
-                    android:id="@+id/btn_confirm_delete"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:text="@string/confirm_ok" />
-            </LinearLayout>
-        </FrameLayout>
-
-        <!-- 编辑层：卡片内（与删除确认同样思路，天然贴合卡片；由代码显示/隐藏） -->
-        <LinearLayout
-            android:id="@+id/edit_layer"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/surface_card"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:padding="8dp"
-            android:visibility="gone">
-
-            <EditText
-                android:id="@+id/edit_line_input"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@null"
-                android:hint="@string/edit_line_hint"
-                android:includeFontPadding="true"
-                android:inputType="textMultiLine"
-                android:letterSpacing="0"
-                android:lineSpacingExtra="0dp"
-                android:lineSpacingMultiplier="1"
-                android:maxLength="200"
-                android:minHeight="0dp"
-                android:paddingStart="0dp"
-                android:paddingTop="0dp"
-                android:paddingEnd="0dp"
-                android:paddingBottom="0dp"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="13sp" />
-
-            <!-- 取消（左） / 保存（右）：与编辑/删除按钮左右对应 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="60dp"
-                android:layout_marginEnd="60dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <Button
-                    style="@style/Widget.WhalePet.Button.TextGray"
-                    android:id="@+id/btn_edit_cancel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/cancel" />
-
-                <Space
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
-
-                <!-- 中间短竖线 -->
-                <View
-                    android:layout_width="1dp"
-                    android:layout_height="14dp"
-                    android:layout_gravity="center_vertical"
-                    android:alpha="0.5"
-                    android:background="@color/text_hint" />
-
-                <Space
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
-
-                <Button
-                    style="@style/Widget.WhalePet.Button.TextGray"
-                    android:id="@+id/btn_edit_save"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/save" />
-            </LinearLayout>
-        </LinearLayout>
-    </FrameLayout>
+    </com.dsha.whalepet.SwipeCardLayout>
 </com.google.android.material.card.MaterialCardView>

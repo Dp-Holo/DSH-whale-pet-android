@@ -840,6 +840,30 @@ class MainActivity : AppCompatActivity() {
             item.findViewById<View>(R.id.btn_del_line).setOnClickListener { startDeleteConfirm(index, item) }
             item.findViewById<View>(R.id.btn_edit_cancel).setOnClickListener { finishLineEdit(save = false) }
             item.findViewById<View>(R.id.btn_edit_save).setOnClickListener { finishLineEdit(save = true) }
+
+            // 滑动卡片：左滑=删除（阈值 56dp，有确认兜底）、右滑=编辑（阈值 72dp，更严）；
+            // 编辑/删除确认进行时不响应滑动。
+            (item.findViewById<View>(R.id.card_swipe_root) as? SwipeCardLayout)?.let { swipe ->
+                swipe.leftThresholdDp = 56f
+                swipe.rightThresholdDp = 72f
+                swipe.listener = object : SwipeCardLayout.OnSwipeListener {
+                    override fun onSwipeLeft() {
+                        if (editingLineIndex < 0 && editingLineItem == null &&
+                            confirmingDeleteItem == null
+                        ) {
+                            startDeleteConfirm(index, item)
+                        }
+                    }
+
+                    override fun onSwipeRight() {
+                        if (editingLineIndex < 0 && editingLineItem == null &&
+                            confirmingDeleteItem == null
+                        ) {
+                            startLineEdit(index, item)
+                        }
+                    }
+                }
+            }
             llLines.addView(item)
         }
     }

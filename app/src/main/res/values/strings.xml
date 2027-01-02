@@ -54,6 +54,8 @@
     <string name="delete_line_confirm">是否删除本台词？可前往「最近删除」恢复</string>
     <string name="confirm_ok">确认</string>
     <string name="back">返回</string>
+    <string name="arrow_left">←</string>
+    <string name="arrow_right">→</string>
     <string name="recent_deleted_title">最近删除</string>
     <string name="recent_deleted_hint">保留30天内删除的台词</string>
     <string name="recent_deleted_entry">点击此处前往「最近删除」</string>
