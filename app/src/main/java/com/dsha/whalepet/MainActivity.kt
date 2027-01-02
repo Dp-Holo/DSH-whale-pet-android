@@ -818,7 +818,7 @@ class MainActivity : AppCompatActivity() {
             val doubleTapDetector = android.view.GestureDetector(
                 this,
                 object : android.view.GestureDetector.SimpleOnGestureListener() {
-                    override fun onDoubleTap(e: android.view.MotionEvent?): Boolean {
+                    override fun onDoubleTap(e: android.view.MotionEvent): Boolean {
                         if (editingLineIndex < 0 && editingLineItem == null) {
                             startLineEdit(index, item)
                         }
