@@ -3,17 +3,18 @@ package com.dsha.whalepet
 import android.content.Context
 import android.util.AttributeSet
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewConfiguration
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import kotlin.math.abs
 
 /**
- * 卡片横向滑动容器：只"观察"触摸（onInterceptTouchEvent），不干扰子视图的点击/双击/滚动。
- *
- * - 左滑 → 删除（阈值较松，leftThresholdDp，默认 56）
- * - 右滑 → 编辑（阈值更严，rightThresholdDp，默认 72，误触代价大）
- * - 纵向位移明显大于横向时放弃本次手势，交给外层 ScrollView 滚动
- * - 触发后吞掉本次触摸的剩余事件，避免松手时误触子视图（点击/双击）
+ * 卡片横向滑动容器（跟随手指）：
+ * - 左滑 → 删除（阈值 56dp）、右滑 → 编辑（阈值 72dp，更严）；
+ * - 横向占优 1.8 倍才进入"跟手"状态，卡片（MaterialCardView 父视图）随手指水平移动（限幅 120dp）；
+ * - 松手：达到阈值 → 回弹 + 触发回调；未达阈值 → 回弹不触发；
+ * - 纵向手势交给外层 ScrollView；点击/双击/图标点击不受影响（未进入跟手时不拦截）。
  */
 class SwipeCardLayout @JvmOverloads constructor(
     context: Context,
@@ -28,26 +29,25 @@ class SwipeCardLayout @JvmOverloads constructor(
     var listener: OnSwipeListener? = null
     var leftThresholdDp: Float = 56f
     var rightThresholdDp: Float = 72f
+    var maxTranslationDp: Float = 120f
+    /** 当前是否允许滑动（编辑/删除确认进行中返回 false） */
+    var canSwipe: () -> Boolean = { true }
 
     private val density = resources.displayMetrics.density
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private val card: View? get() = parent as? View
     private var downX = 0f
     private var downY = 0f
     private var tracking = false
-    private var swallowUntilUp = false
+    private var dragging = false
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
-        if (swallowUntilUp) {
-            if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
-                swallowUntilUp = false
-            }
-            return true
-        }
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = ev.x
                 downY = ev.y
-                tracking = true
+                dragging = false
+                tracking = canSwipe()
             }
             MotionEvent.ACTION_MOVE -> {
                 if (!tracking) return false
@@ -55,36 +55,66 @@ class SwipeCardLayout @JvmOverloads constructor(
                 val dy = ev.y - downY
                 val adx = abs(dx)
                 val ady = abs(dy)
-                // 纵向优先：明显是竖向手势 → 放弃，交给 ScrollView
-                if (ady > adx && ady > touchSlop) {
-                    tracking = false
-                    return false
-                }
-                // 必须横向占优（1.8 倍）且达到阈值
-                if (adx > ady * 1.8f) {
-                    val threshold = (if (dx < 0) leftThresholdDp else rightThresholdDp) * density
-                    if (adx >= threshold) {
+                if (!dragging) {
+                    // 纵向优先：交给 ScrollView
+                    if (ady > adx && ady > touchSlop) {
                         tracking = false
-                        swallowUntilUp = true
-                        if (dx < 0) listener?.onSwipeLeft() else listener?.onSwipeRight()
+                        return false
+                    }
+                    // 横向占优且超过 touchSlop：拦截并开始跟手
+                    if (adx > touchSlop && adx > ady * 1.8f) {
+                        dragging = true
                         return true
                     }
                 }
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                tracking = false
-            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> tracking = false
         }
         return false
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (swallowUntilUp) {
-            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
-                swallowUntilUp = false
+        if (!dragging) return super.onTouchEvent(event)
+        when (event.actionMasked) {
+            MotionEvent.ACTION_MOVE -> {
+                val dx = event.x - downX
+                val max = maxTranslationDp * density
+                card?.translationX = dx.coerceIn(-max, max)
+                return true
             }
-            return true
+            MotionEvent.ACTION_UP -> {
+                val dx = event.x - downX
+                dragging = false
+                finishSwipe(dx)
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                dragging = false
+                springBack()
+                return true
+            }
         }
-        return super.onTouchEvent(event)
+        return true
+    }
+
+    private fun finishSwipe(dx: Float) {
+        val adx = abs(dx)
+        val threshold = (if (dx < 0) leftThresholdDp else rightThresholdDp) * density
+        val triggered = adx >= threshold
+        // 先回弹（卡片回到原位），再走标准流程
+        springBack()
+        if (triggered) {
+            if (dx < 0) listener?.onSwipeLeft() else listener?.onSwipeRight()
+        }
+    }
+
+    private fun springBack() {
+        val c = card ?: return
+        c.animate().cancel()
+        c.animate()
+            .translationX(0f)
+            .setDuration(180L)
+            .setInterpolator(DecelerateInterpolator())
+            .start()
     }
 }

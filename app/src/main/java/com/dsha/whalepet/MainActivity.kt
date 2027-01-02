@@ -846,6 +846,10 @@ class MainActivity : AppCompatActivity() {
             (item.findViewById<View>(R.id.card_swipe_root) as? SwipeCardLayout)?.let { swipe ->
                 swipe.leftThresholdDp = 56f
                 swipe.rightThresholdDp = 72f
+                // 编辑/删除确认（含退出渐隐）期间不允许滑动/跟手
+                swipe.canSwipe = {
+                    editingLineIndex < 0 && editingLineItem == null && confirmingDeleteItem == null
+                }
                 swipe.listener = object : SwipeCardLayout.OnSwipeListener {
                     override fun onSwipeLeft() {
                         if (editingLineIndex < 0 && editingLineItem == null &&

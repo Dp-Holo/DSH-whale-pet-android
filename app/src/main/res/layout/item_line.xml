@@ -50,15 +50,7 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <!-- 右滑编辑：→ 指向编辑图标 -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="4dp"
-                    android:alpha="0.45"
-                    android:text="@string/arrow_right"
-                    android:textSize="13sp" />
-
+                <!-- 右滑编辑：图标 + →（箭头在右，朝右） -->
                 <ImageButton
                     android:id="@+id/btn_edit_line"
                     android:layout_width="32dp"
@@ -69,10 +61,27 @@
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_edit_line" />
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:alpha="0.45"
+                    android:text="@string/arrow_right"
+                    android:textSize="13sp" />
+
                 <Space
                     android:layout_width="0dp"
                     android:layout_height="1dp"
                     android:layout_weight="1" />
+
+                <!-- 左滑删除：← + 图标（箭头在左，朝左） -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:alpha="0.45"
+                    android:text="@string/arrow_left"
+                    android:textSize="13sp" />
 
                 <ImageButton
                     android:id="@+id/btn_del_line"
@@ -83,15 +92,6 @@
                     android:padding="6dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_delete_line" />
-
-                <!-- 左滑删除：← 指向删除图标 -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:alpha="0.45"
-                    android:text="@string/arrow_left"
-                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
 
